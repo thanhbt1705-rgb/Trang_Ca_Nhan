@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PostCard from "./PostCard";
 
 function NewsFeed({
@@ -11,6 +11,12 @@ function NewsFeed({
 }) {
   const [content, setContent] = useState("");
   const [tag, setTag] = useState("Chia sẻ");
+
+  console.log("Render NewsFeed");
+  useEffect(() => {
+    console.log("NewsFeed: effect setup");
+    return () => console.log("NewsFeed: effect cleanup");
+  }, []);
 
   const firstName = profile.name.trim().split(" ").pop();
 
@@ -59,7 +65,6 @@ function NewsFeed({
         </div>
       </form>
 
-      <h2 className="feed-title">Bảng tin ({posts.length} bài viết)</h2>
       {posts.map((post, index) => (
         <PostCard
           key={post.id}

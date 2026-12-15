@@ -17,36 +17,44 @@ function getInitials(name) {
 function PostCard({ post, index = 0, onReact, onAddComment, onShare }) {
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
-  const [burst, setBurst] = useState(null);
+  const [bursts, setBursts] = useState([]);
   const [burstSeq, setBurstSeq] = useState(0);
 
   useEffect(() => {
-    if (!burst) return;
-    const timer = setTimeout(() => setBurst(null), 750);
+    if (bursts.length === 0) return;
+    const timer = setTimeout(() => {
+      setBursts((prev) => prev.slice(1));
+    }, 750);
     return () => clearTimeout(timer);
-  }, [burst]);
+  }, [bursts]);
 
   const activeReaction = REACTIONS.find((item) => item.type === post.reaction);
   const comments = post.comments || [];
 
-  function triggerBurst(emoji) {
+  const summaryEmojis = (
+    post.usedReactions && post.usedReactions.length > 0
+      ? post.usedReactions
+      : ["like"]
+  )
+    .slice(-3)
+    .map((type) => REACTIONS.find((item) => item.type === type)?.emoji || "👍");
+
+  function triggerBurst(label) {
     const nextId = burstSeq + 1;
     setBurstSeq(nextId);
-    setBurst({ id: nextId, emoji });
+    setBursts((prev) => [...prev.slice(-4), { id: nextId, label }]);
   }
 
   function handleMainLike() {
-    if (post.reaction) {
-      onReact(post.id, null);
-    } else {
-      onReact(post.id, "like");
-      triggerBurst("👍");
-    }
+    const nextType = post.reaction || "like";
+    const nextEmoji = activeReaction ? activeReaction.emoji : "👍";
+    onReact(post.id, nextType);
+    triggerBurst(`${nextEmoji} +1`);
   }
 
   function handleSelectReaction(item) {
     onReact(post.id, item.type);
-    triggerBurst(item.emoji);
+    triggerBurst(`${item.emoji} +1`);
   }
 
   function handleCommentSubmit(e) {
@@ -90,10 +98,14 @@ function PostCard({ post, index = 0, onReact, onAddComment, onShare }) {
 
       <div className="post-summary">
         <div className="reaction-summary-left">
-          <span className="reaction-pill-icon">
-            {activeReaction ? activeReaction.emoji : "👍"}
+          <span className="reaction-pill-group">
+            {summaryEmojis.map((emoji, idx) => (
+              <span key={`${emoji}-${idx}`} className="reaction-pill-icon">
+                {emoji}
+              </span>
+            ))}
           </span>
-          <span>{post.likes} lượt cảm xúc</span>
+          <span>{post.likes} lượt thích</span>
         </div>
         <span>{comments.length} bình luận</span>
       </div>
@@ -115,11 +127,11 @@ function PostCard({ post, index = 0, onReact, onAddComment, onShare }) {
             ))}
           </div>
 
-          {burst && (
-            <span key={burst.id} className="burst-emoji" aria-hidden="true">
-              {burst.emoji}
+          {bursts.map((item) => (
+            <span key={item.id} className="burst-emoji" aria-hidden="true">
+              {item.label}
             </span>
-          )}
+          ))}
 
           <button
             type="button"
@@ -127,8 +139,8 @@ function PostCard({ post, index = 0, onReact, onAddComment, onShare }) {
             onClick={handleMainLike}
           >
             <span
-              key={activeReaction ? activeReaction.type : "none"}
-              className={activeReaction ? "pop-icon" : ""}
+              key={`${activeReaction ? activeReaction.type : "none"}-${burstSeq}`}
+              className={burstSeq > 0 ? "pop-icon" : ""}
             >
               {activeReaction ? activeReaction.emoji : "👍"}
             </span>

@@ -1,25 +1,5 @@
 export const initialPosts = [
   {
-    id: 6,
-    author: "Huỳnh Duy Khang",
-    avatar: "https://i.pravatar.cc/150?img=12",
-    time: "Vừa xong",
-    tag: "Học tập",
-    content:
-      "Hôm nay bắt đầu nâng cấp bài thực hành React thành trang cá nhân mang phong cách mạng xã hội! 🚀",
-    likes: 12,
-    isLiked: false,
-    reaction: null,
-    comments: [
-      {
-        id: 601,
-        author: "Nguyễn Minh Anh",
-        text: "Giao diện nhìn mượt giống Facebook quá nè!",
-        time: "2 phút trước",
-      },
-    ],
-  },
-  {
     id: 1,
     author: "Nguyễn Minh Anh",
     avatar: "https://i.pravatar.cc/150?img=5",

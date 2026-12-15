@@ -79,7 +79,7 @@ function ProfileHeader({
             <strong>{postCount}</strong> bài viết
           </span>
           <span>
-            <strong>{totalLikes}</strong> lượt cảm xúc
+            <strong>{totalLikes}</strong> lượt thích
           </span>
           <span>
             <strong>{profile.followers + (isFollowing ? 1 : 0)}</strong> người

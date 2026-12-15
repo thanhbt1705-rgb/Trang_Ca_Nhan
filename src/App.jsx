@@ -10,6 +10,7 @@ import { profileData } from "./data/profile";
 function App() {
   const [posts, setPosts] = useState(initialPosts);
   const [activeTab, setActiveTab] = useState("posts");
+  const [showFeed, setShowFeed] = useState(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [toast, setToast] = useState(null);
@@ -21,25 +22,22 @@ function App() {
     setToast({ id: Date.now(), message });
   }
 
-  function handleReact(id, reactionType) {
+  function handleReact(id, reactionType = "like") {
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== id) return post;
 
-        if (!reactionType) {
-          return {
-            ...post,
-            isLiked: false,
-            reaction: null,
-            likes: post.isLiked ? Math.max(0, post.likes - 1) : post.likes,
-          };
-        }
+        const usedReactions = post.usedReactions || [];
+        const nextUsedReactions = usedReactions.includes(reactionType)
+          ? usedReactions
+          : [...usedReactions, reactionType];
 
         return {
           ...post,
           isLiked: true,
           reaction: reactionType,
-          likes: post.isLiked ? post.likes : post.likes + 1,
+          usedReactions: nextUsedReactions,
+          likes: post.likes + 1,
         };
       }),
     );
@@ -96,9 +94,10 @@ function App() {
   }
 
   useEffect(() => {
-    const tabLabel =
-      activeTab === "posts" ? `Bài viết (${posts.length})` : "Giới thiệu";
-    document.title = `${profileData.name} | ${tabLabel}`;
+    document.title =
+      activeTab === "posts"
+        ? `Letters Social - ${posts.length} bài viết`
+        : "Letters Social - Giới thiệu";
   }, [activeTab, posts.length]);
 
   useEffect(() => {
@@ -142,14 +141,38 @@ function App() {
         />
 
         {activeTab === "posts" && (
-          <NewsFeed
-            posts={posts}
-            profile={profileData}
-            onReact={handleReact}
-            onAddPost={handleAddPost}
-            onAddComment={handleAddComment}
-            onShare={handleShare}
-          />
+          <>
+            <div className="feed-toolbar">
+              <h2 className="feed-title">
+                Bảng tin ({posts.length} bài viết)
+              </h2>
+              <button
+                type="button"
+                className={
+                  showFeed ? "btn-toggle-feed" : "btn-toggle-feed is-hidden"
+                }
+                onClick={() => setShowFeed((prev) => !prev)}
+              >
+                {showFeed ? "🙈 Ẩn bảng tin" : "👁️ Hiện bảng tin"}
+              </button>
+            </div>
+
+            {showFeed ? (
+              <NewsFeed
+                posts={posts}
+                profile={profileData}
+                onReact={handleReact}
+                onAddPost={handleAddPost}
+                onAddComment={handleAddComment}
+                onShare={handleShare}
+              />
+            ) : (
+              <div className="feed-hidden-box">
+                Bảng tin đang ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem
+                lại bài viết.
+              </div>
+            )}
+          </>
         )}
         {activeTab === "about" && <AboutSection profile={profileData} />}
       </main>
