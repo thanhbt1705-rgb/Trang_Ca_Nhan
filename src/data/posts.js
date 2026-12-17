@@ -1,3 +1,4 @@
+// Danh sách bài viết khởi tạo ban đầu cho bảng tin (App.jsx nạp vào state posts)
 export const initialPosts = [
   {
     id: 1,
