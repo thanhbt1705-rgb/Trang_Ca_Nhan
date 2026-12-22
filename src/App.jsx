@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import ProfileHeader from "./components/ProfileHeader";
+import CreatePostForm from "./components/CreatePostForm";
 import NewsFeed from "./components/NewsFeed";
 import AboutSection from "./components/AboutSection";
 import ChatBubble from "./components/ChatBubble";
@@ -18,6 +19,12 @@ function App() {
   const [activeTab, setActiveTab] = useState("posts");
   // Trạng thái hiện hoặc ẩn bảng tin
   const [showFeed, setShowFeed] = useState(true);
+  // Trạng thái ẩn/hiện biểu mẫu đăng bài viết mới (Bài 2)
+  const [showForm, setShowForm] = useState(false);
+  // Chủ đề đang lọc trên bảng tin (Bài 4)
+  const [selectedTopic, setSelectedTopic] = useState("Tất cả");
+  // Chỉ hiển thị các bài đã thích (Bài 5C)
+  const [likedOnly, setLikedOnly] = useState(false);
   // Từ khóa tìm kiếm đã xác nhận để lọc bài viết trên bảng tin
   const [searchQuery, setSearchQuery] = useState("");
   // ID bài viết vừa chọn từ gợi ý tìm kiếm để làm nổi bật viền tạm thời
@@ -31,22 +38,33 @@ function App() {
   // Hiện nút cuộn lên đầu trang khi cuộn xuống > 240px
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  // Tính tổng lượt thích của tất cả bài viết và lọc danh sách bài theo searchQuery
+  // Tính tổng lượt thích và danh sách bài đã lọc kết hợp chủ đề, bài đã thích và tìm kiếm
   const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0);
   const trimmedQuery = searchQuery.trim();
-  const filteredPosts = trimmedQuery
-    ? posts.filter((post) => matchesPost(post, trimmedQuery))
-    : posts;
+  const filteredPosts = posts.filter((post) => {
+    const matchTopic =
+      selectedTopic === "Tất cả" || post.topic === selectedTopic;
+    const matchLiked = !likedOnly || post.liked;
+    const matchSearch = !trimmedQuery || matchesPost(post, trimmedQuery);
+    return matchTopic && matchLiked && matchSearch;
+  });
+
+  const hasActiveFilters =
+    selectedTopic !== "Tất cả" || likedOnly || Boolean(trimmedQuery);
 
   // Hiển thị thông báo toast (id dùng Date.now() để reset animation mỗi lần gọi)
   function showToast(message) {
     setToast({ id: Date.now(), message });
   }
 
-  // Luồng xử lý khi người dùng xác nhận tìm kiếm (bấm nút Tìm / Enter / chọn thẻ gợi ý):
-  // 1. Lưu từ khóa vào searchQuery để filteredPosts lọc lại bảng tin
-  // 2. Tự động chuyển về tab "posts" và mở bảng tin nếu đang ẩn
-  // 3. Hiện toast thông báo số kết quả và cuộn mượt tới đầu bảng tin
+  // Đưa toàn bộ bộ lọc về mặc định (Bài tập nâng cao)
+  function handleResetFilters() {
+    setSelectedTopic("Tất cả");
+    setLikedOnly(false);
+    setSearchQuery("");
+  }
+
+  // Luồng xử lý khi người dùng xác nhận tìm kiếm (bấm nút Tìm / Enter / chọn thẻ gợi ý)
   function handleSearchSubmit(value) {
     const trimmed = value.trim();
     setSearchQuery(trimmed);
@@ -80,11 +98,36 @@ function App() {
     }, 60);
   }
 
-  // Cập nhật cảm xúc và tăng lượt thích cho bài viết có id tương ứng
-  function handleReact(id, reactionType = "like") {
-    setPosts((prev) =>
-      prev.map((post) => {
+  // Toggle trạng thái Like (tăng 1 khi thích, giảm 1 khi bỏ thích) theo Bài 5A
+  function handleLike(id) {
+    setPosts((current) =>
+      current.map((post) =>
+        post.id === id
+          ? {
+              ...post,
+              liked: !post.liked,
+              reaction: !post.liked ? post.reaction || "like" : null,
+              likes: post.likes + (post.liked ? -1 : 1),
+            }
+          : post,
+      ),
+    );
+  }
+
+  // Chọn biểu tượng cảm xúc cụ thể từ thanh popup nổi (giữ logic toggle liked khi bấm lại cùng icon)
+  function handleReact(id, reactionType) {
+    setPosts((current) =>
+      current.map((post) => {
         if (post.id !== id) return post;
+
+        if (post.liked && post.reaction === reactionType) {
+          return {
+            ...post,
+            liked: false,
+            reaction: null,
+            likes: Math.max(0, post.likes - 1),
+          };
+        }
 
         const usedReactions = post.usedReactions || [];
         const nextUsedReactions = usedReactions.includes(reactionType)
@@ -93,26 +136,27 @@ function App() {
 
         return {
           ...post,
-          isLiked: true,
+          liked: true,
           reaction: reactionType,
           usedReactions: nextUsedReactions,
-          likes: post.likes + 1,
+          likes: post.liked ? post.likes : post.likes + 1,
         };
       }),
     );
   }
 
-  // Tạo bài viết mới từ NewsFeed và chèn lên đầu danh sách posts
-  function handleAddPost(content, tag) {
+  // Tạo bài viết mới từ CreatePostForm và chèn lên đầu danh sách posts
+  function handleAddPost(content, topic) {
     const newPost = {
       id: Date.now(),
       author: profileData.name,
       avatar: profileData.avatar,
       time: "Vừa xong",
-      tag,
+      topic,
+      tag: topic,
       content,
       likes: 0,
-      isLiked: false,
+      liked: false,
       reaction: null,
       comments: [],
     };
@@ -228,20 +272,20 @@ function App() {
             <>
               <div className="feed-toolbar" id="feed-toolbar-top">
                 <h2 className="feed-title">
-                  {trimmedQuery
-                    ? `Kết quả tìm kiếm (${filteredPosts.length}/${posts.length} bài viết)`
-                    : `Bảng tin (${posts.length} bài viết)`}
+                  Bảng tin ({posts.length} bài viết)
                 </h2>
                 <div className="feed-toolbar-actions">
-                  {trimmedQuery && (
-                    <button
-                      type="button"
-                      className="btn-toggle-feed"
-                      onClick={() => setSearchQuery("")}
-                    >
-                      ✕ Bỏ lọc
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className={
+                      showForm
+                        ? "btn-toggle-feed is-hidden"
+                        : "btn-toggle-feed"
+                    }
+                    onClick={() => setShowForm((v) => !v)}
+                  >
+                    {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+                  </button>
                   <button
                     type="button"
                     className={
@@ -254,15 +298,62 @@ function App() {
                 </div>
               </div>
 
+              {showForm && (
+                <CreatePostForm
+                  profile={profileData}
+                  onAddPost={handleAddPost}
+                />
+              )}
+
+              <div className="filter-bar">
+                <div className="filter-controls">
+                  <div className="filter-topic-group">
+                    <label htmlFor="topic-filter">Chủ đề: </label>
+                    <select
+                      id="topic-filter"
+                      value={selectedTopic}
+                      onChange={(e) => setSelectedTopic(e.target.value)}
+                    >
+                      <option>Tất cả</option>
+                      <option>Học tập</option>
+                      <option>Công nghệ</option>
+                      <option>Chia sẻ</option>
+                    </select>
+                  </div>
+
+                  <label className="liked-filter-label">
+                    <input
+                      type="checkbox"
+                      checked={likedOnly}
+                      onChange={(e) => setLikedOnly(e.target.checked)}
+                    />
+                    Chỉ xem bài đã thích
+                  </label>
+                </div>
+
+                <div className="filter-meta">
+                  <span className="filter-counter">
+                    Đang hiển thị {filteredPosts.length}/{posts.length} bài viết
+                  </span>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      className="btn-clear-filters"
+                      onClick={handleResetFilters}
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {showFeed ? (
                 <NewsFeed
                   posts={filteredPosts}
-                  profile={profileData}
                   searchQuery={searchQuery}
                   highlightedPostId={highlightedPostId}
-                  onClearSearch={() => setSearchQuery("")}
+                  onLike={handleLike}
                   onReact={handleReact}
-                  onAddPost={handleAddPost}
                   onAddComment={handleAddComment}
                   onShare={handleShare}
                 />

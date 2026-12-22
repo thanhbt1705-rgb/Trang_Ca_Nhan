@@ -17,22 +17,27 @@ function getInitials(name) {
   return parts[parts.length - 1]?.[0]?.toUpperCase() || "U";
 }
 
-// Thẻ hiển thị 1 bài viết: thông tin tác giả, nội dung tô sáng tìm kiếm, cảm xúc, bình luận và chia sẻ
+// Thẻ hiển thị 1 bài viết: thông tin tác giả, xem thêm/thu gọn, cảm xúc, bình luận và chia sẻ
 function PostCard({
   post,
   index = 0,
   searchQuery = "",
   isHighlighted = false,
+  onLike,
   onReact,
   onAddComment,
   onShare,
 }) {
+  // expanded: mở rộng toàn bộ nội dung bài viết dài (> 120 ký tự)
   // showComments: bật/tắt khung bình luận; commentText: nội dung bình luận đang gõ
   // bursts & burstSeq: quản lý hiệu ứng chữ "+1" bay lên khi thả cảm xúc
+  const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [bursts, setBursts] = useState([]);
   const [burstSeq, setBurstSeq] = useState(0);
+
+  const isLongPost = post.content.length > 120;
 
   // Tự động dọn từng hiệu ứng "+1" sau 750ms khi animation kết thúc
   useEffect(() => {
@@ -45,6 +50,7 @@ function PostCard({
 
   const activeReaction = REACTIONS.find((item) => item.type === post.reaction);
   const comments = post.comments || [];
+  const topicLabel = post.topic || post.tag;
 
   const summaryEmojis = (
     post.usedReactions && post.usedReactions.length > 0
@@ -60,24 +66,25 @@ function PostCard({
     setBursts((prev) => [...prev.slice(-4), { id: nextId, label }]);
   }
 
-  // Bấm trực tiếp nút Thích/cảm xúc hiện tại
+  // Bấm trực tiếp nút Thích: gọi onLike(post.id) để toggle thích / bỏ thích
   function handleMainLike() {
-    const nextType = post.reaction || "like";
-    const nextEmoji = activeReaction ? activeReaction.emoji : "👍";
-    onReact(post.id, nextType);
-    triggerBurst(`${nextEmoji} +1`);
+    const willLike = !post.liked;
+    onLike(post.id);
+    if (willLike) {
+      triggerBurst("👍 +1");
+    }
   }
 
   // Chọn 1 cảm xúc cụ thể từ thanh popup nổi
   function handleSelectReaction(item) {
-    onReact(post.id, item.type);
-    triggerBurst(`${item.emoji} +1`);
+    const willBeLiked = !(post.liked && post.reaction === item.type);
+    onReact?.(post.id, item.type);
+    if (willBeLiked) {
+      triggerBurst(`${item.emoji} +1`);
+    }
   }
 
-  // Luồng xử lý khi gửi bình luận:
-  // 1. Chặn reload trang và kiểm tra nội dung sau khi trim()
-  // 2. Gọi onAddComment(post.id, trimmed) để App.jsx gắn bình luận vào đúng bài viết
-  // 3. Xóa trắng ô nhập commentText
+  // Luồng xử lý khi gửi bình luận
   function handleCommentSubmit(e) {
     e.preventDefault();
     const trimmed = commentText.trim();
@@ -86,8 +93,8 @@ function PostCard({
     setCommentText("");
   }
 
-  const reactionBtnClass = activeReaction
-    ? `action-pill reacted-${activeReaction.type}`
+  const reactionBtnClass = post.liked
+    ? `action-pill reacted-${activeReaction ? activeReaction.type : "like"}`
     : "action-pill";
 
   return (
@@ -116,16 +123,33 @@ function PostCard({
           </div>
         </div>
 
-        {post.tag && (
+        {topicLabel && (
           <span className="post-tag">
-            #<HighlightText text={post.tag} query={searchQuery} />
+            #<HighlightText text={topicLabel} query={searchQuery} />
           </span>
         )}
       </div>
 
       <p className="post-content">
-        <HighlightText text={post.content} query={searchQuery} />
+        <HighlightText
+          text={
+            expanded || !isLongPost
+              ? post.content
+              : post.content.slice(0, 120) + "..."
+          }
+          query={searchQuery}
+        />
       </p>
+
+      {isLongPost && (
+        <button
+          type="button"
+          className="btn-read-more"
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
+      )}
 
       <div className="post-footer">
         <div className="post-actions-pills">
@@ -157,12 +181,18 @@ function PostCard({
               onClick={handleMainLike}
             >
               <span
-                key={`${activeReaction ? activeReaction.type : "none"}-${burstSeq}`}
-                className={burstSeq > 0 ? "pop-icon" : ""}
+                key={`${post.liked}-${activeReaction?.type || "default"}-${burstSeq}`}
+                className={post.liked ? "pop-icon" : ""}
               >
-                {activeReaction ? activeReaction.emoji : "👍"}
+                {post.liked
+                  ? activeReaction && activeReaction.type !== "like"
+                    ? activeReaction.emoji
+                    : "♥"
+                  : "♡"}
               </span>
-              <span>{activeReaction ? activeReaction.label : "Thích"}</span>
+              <span>
+                {post.liked ? "Đã thích" : "Thích"} ({post.likes})
+              </span>
             </button>
           </div>
 

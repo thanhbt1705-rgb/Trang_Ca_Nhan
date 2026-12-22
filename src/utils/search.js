@@ -18,11 +18,12 @@ export function matchesPost(post, query) {
 
   const matchContent = normalizeText(post.content).includes(normQuery);
   const matchAuthor = normalizeText(post.author).includes(normQuery);
+  const postTopic = post.topic || post.tag;
   const matchTag =
-    Boolean(post.tag) &&
+    Boolean(postTopic) &&
     ((cleanTagQuery.length > 0 &&
-      normalizeText(post.tag).includes(cleanTagQuery)) ||
-      normalizeText(`#${post.tag}`).includes(normQuery));
+      normalizeText(postTopic).includes(cleanTagQuery)) ||
+      normalizeText(`#${postTopic}`).includes(normQuery));
   const matchComments = (post.comments || []).some(
     (comment) =>
       normalizeText(comment.text).includes(normQuery) ||

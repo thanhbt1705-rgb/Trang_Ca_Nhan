@@ -2419,3 +2419,217 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==================== CSS BỔ SUNG BUỔI 7 (CONDITIONAL RENDERING) ==================== */
+.empty-feed {
+  padding: 22px;
+  border-radius: 10px;
+  background: #eef7ff;
+  color: #15527b;
+  text-align: center;
+  font-weight: 500;
+  border: 1px solid rgba(21, 82, 123, 0.16);
+  animation: fadeSlideUp 0.25s ease;
+}
+
+[data-theme="dark"] .empty-feed {
+  background: rgba(45, 212, 191, 0.12);
+  color: #99f6e4;
+  border-color: rgba(45, 212, 191, 0.28);
+}
+
+.post-card button {
+  margin: 6px 8px 6px 0;
+  cursor: pointer;
+}
+
+.reaction-picker .reaction-option {
+  margin: 0;
+}
+
+select {
+  padding: 8px;
+  border-radius: 6px;
+  margin: 8px;
+}
+
+.create-post-input.has-error {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.form-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+[data-theme="dark"] .form-error {
+  color: #f87171;
+}
+
+.btn-read-more {
+  background: transparent;
+  color: var(--brand-primary);
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.btn-read-more:hover {
+  background: var(--brand-soft);
+}
+
+.filter-bar {
+  background: var(--bg-card-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filter-topic-group {
+  display: flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.filter-topic-group select {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 0 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.liked-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+}
+
+.liked-filter-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.filter-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-counter {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.btn-clear-filters {
+  background: var(--bg-soft);
+  color: var(--brand-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.btn-clear-filters:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand-primary);
+}
+
+/* Footer Góp ý */
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-feedback-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-feedback-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.footer-feedback-input {
+  min-width: 220px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  padding: 7px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.footer-feedback-input:focus {
+  border-color: var(--brand-primary);
+}
+
+.footer-feedback-btn {
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.footer-feedback-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.footer-feedback-success {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.footer-copy {
+  margin-top: 2px;
+}

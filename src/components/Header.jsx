@@ -20,7 +20,7 @@ const sampleNotifications = [
   },
 ];
 
-const QUICK_TAGS = ["React", "Học tập", "Chia sẻ", "Cuộc sống"];
+const QUICK_TAGS = ["Học tập", "Công nghệ", "Chia sẻ"];
 
 function getInitials(name) {
   const parts = String(name ?? "").trim().split(" ");
