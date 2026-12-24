@@ -2,24 +2,31 @@ import { useState } from "react";
 
 const TOPIC_OPTIONS = ["Học tập", "Công nghệ", "Chia sẻ"];
 
-// Biểu mẫu tạo bài viết mới (tách riêng từ Buổi 7, có kiểm tra dữ liệu rỗng)
-function CreatePostForm({ profile, onAddPost }) {
+// Biểu mẫu tạo bài viết mới (Buổi 8: đợi kết quả POST từ onAddPost trước khi reset)
+function CreatePostForm({ profile, onAddPost, sending = false }) {
   const [content, setContent] = useState("");
   const [topic, setTopic] = useState("Học tập");
   const [error, setError] = useState("");
 
   const firstName = profile?.name ? profile.name.trim().split(" ").pop() : "bạn";
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const trimmed = content.trim();
-    if (!trimmed) {
+    const cleanContent = content.trim();
+    const cleanAuthor = (profile?.name || "Thành viên").trim();
+    if (!cleanContent) {
       setError("Vui lòng nhập nội dung bài viết trước khi đăng!");
       return;
     }
     setError("");
-    onAddPost(trimmed, topic);
-    setContent("");
+    const isSuccess = await onAddPost({
+      author: cleanAuthor,
+      topic,
+      content: cleanContent,
+    });
+    if (isSuccess !== false) {
+      setContent("");
+    }
   }
 
   return (
@@ -37,6 +44,7 @@ function CreatePostForm({ profile, onAddPost }) {
           className={error ? "create-post-input has-error" : "create-post-input"}
           placeholder={`Viết ghi chú mới cùng ${firstName}...`}
           value={content}
+          disabled={sending}
           onChange={(e) => {
             setContent(e.target.value);
             if (error && e.target.value.trim()) {
@@ -56,6 +64,7 @@ function CreatePostForm({ profile, onAddPost }) {
         <select
           className="tag-select"
           value={topic}
+          disabled={sending}
           onChange={(e) => setTopic(e.target.value)}
           aria-label="Chọn chủ đề bài viết"
         >
@@ -66,8 +75,8 @@ function CreatePostForm({ profile, onAddPost }) {
           ))}
         </select>
 
-        <button type="submit" className="btn-publish">
-          Đăng bài
+        <button type="submit" className="btn-publish" disabled={sending}>
+          {sending ? "Đang gửi..." : "Đăng bài"}
         </button>
       </div>
     </form>
