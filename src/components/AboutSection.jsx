@@ -1,5 +1,7 @@
-// Hiển thị tab "Giới thiệu" gồm thông tin học vấn, nơi sống, liên hệ và thẻ kỹ năng từ profile
+// Hiển thị phần "Giới thiệu" gồm học vấn, nơi sống, liên hệ, kỹ năng và link trang HTML cá nhân & dự án
 function AboutSection({ profile }) {
+  const portfolioUrl = `${import.meta.env.BASE_URL}portfolio.html`;
+
   return (
     <section className="about-card">
       <div className="about-header">
@@ -45,6 +47,24 @@ function AboutSection({ profile }) {
             {skill}
           </span>
         ))}
+      </div>
+
+      <div className="about-portfolio-box">
+        <div className="about-portfolio-text">
+          <h4>Trang HTML Giới thiệu &amp; Dự án đã làm</h4>
+          <p>
+            Xem hồ sơ cá nhân chi tiết của {profile.name} cùng các dự án thực
+            hành (Letters Social Mini, Shopping Cart, Catalog Sản phẩm...).
+          </p>
+        </div>
+        <a
+          className="btn-portfolio-html"
+          href={portfolioUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          🌐 Mở trang HTML cá nhân ↗
+        </a>
       </div>
     </section>
   );

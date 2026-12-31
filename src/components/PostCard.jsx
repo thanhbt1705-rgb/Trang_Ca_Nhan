@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import HighlightText from "./HighlightText";
+import PostMiniMap from "./PostMiniMap";
 
 // Danh sách 6 loại cảm xúc hỗ trợ trên thanh reaction nổi
 const REACTIONS = [
@@ -23,6 +24,7 @@ function PostCard({
   index = 0,
   searchQuery = "",
   isHighlighted = false,
+  isDark = false,
   onLike,
   onReact,
   onAddComment,
@@ -149,6 +151,26 @@ function PostCard({
         >
           {expanded ? "Thu gọn" : "Xem thêm"}
         </button>
+      )}
+
+      {post.location && (
+        <div className="post-location-card">
+          <div className="post-location-header">
+            <span className="post-location-badge">
+              📍 Có vị trí đính kèm ({post.location.lat.toFixed(5)},{" "}
+              {post.location.lng.toFixed(5)})
+            </span>
+            <a
+              className="post-location-gmap-link"
+              href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mở Google Maps ↗
+            </a>
+          </div>
+          <PostMiniMap location={post.location} isDark={isDark} />
+        </div>
       )}
 
       <div className="post-footer">

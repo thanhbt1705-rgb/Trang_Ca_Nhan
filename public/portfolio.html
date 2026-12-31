@@ -1,0 +1,2139 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Huỳnh Duy Khang — Digital Universe &amp; Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      if (sessionStorage.getItem("khang_portfolio_intro_seen") === "1") {
+        document.documentElement.classList.add("intro-skipped");
+      }
+    </script>
+    <style>
+      :root {
+        --bg-page: #f6f4ef;
+        --bg-card: rgba(255, 255, 255, 0.9);
+        --bg-soft: rgba(239, 236, 228, 0.85);
+        --text-main: #1c1917;
+        --text-muted: #57534e;
+        --brand: #0f766e;
+        --brand-hover: #115e59;
+        --brand-soft: #e6f4f1;
+        --neon-cyan: #0891b2;
+        --neon-purple: #7c3aed;
+        --border: rgba(28, 25, 23, 0.12);
+        --shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
+      }
+
+      [data-theme="dark"] {
+        --bg-page: #050816;
+        --bg-card: rgba(15, 23, 42, 0.72);
+        --bg-soft: rgba(30, 41, 59, 0.62);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --brand: #22d3ee;
+        --brand-hover: #67e8f9;
+        --brand-soft: rgba(34, 211, 238, 0.14);
+        --neon-cyan: #22d3ee;
+        --neon-purple: #a855f7;
+        --border: rgba(148, 163, 184, 0.2);
+        --shadow: 0 14px 40px rgba(2, 6, 23, 0.65);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+        transition: background-color 0.35s ease, color 0.35s ease;
+      }
+
+      [data-theme="dark"] body {
+        background-image:
+          radial-gradient(circle at 18% 15%, rgba(168, 85, 247, 0.16), transparent 42%),
+          radial-gradient(circle at 82% 20%, rgba(34, 211, 238, 0.14), transparent 40%),
+          radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.1), transparent 46%);
+      }
+
+      [data-theme="light"] body {
+        background-image: radial-gradient(
+          circle at top right,
+          rgba(15, 118, 110, 0.08),
+          transparent 45%
+        );
+      }
+
+      /* ==================== MÀN HÌNH INTRO VŨ TRỤ KỸ THUẬT SỐ ==================== */
+      html.intro-skipped .intro-overlay {
+        display: none;
+      }
+
+      html:not(.intro-skipped) body.intro-locked {
+        overflow: hidden;
+      }
+
+      .intro-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(circle at 50% 45%, #11183b 0%, #060919 52%, #02030a 100%);
+        color: #f8fafc;
+        overflow: hidden;
+        transform-origin: center center;
+        transition:
+          opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .intro-overlay.is-entering {
+        opacity: 0;
+        transform: scale(1.22);
+        filter: blur(10px);
+        pointer-events: none;
+      }
+
+      .intro-overlay.is-skipping {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+        transition-duration: 0.45s;
+      }
+
+      .intro-overlay.is-hidden {
+        display: none;
+      }
+
+      #cosmosCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+
+      .intro-nebula {
+        position: absolute;
+        inset: -12%;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 24% 32%, rgba(168, 85, 247, 0.24), transparent 38%),
+          radial-gradient(circle at 76% 64%, rgba(34, 211, 238, 0.2), transparent 38%),
+          radial-gradient(circle at 50% 82%, rgba(244, 114, 182, 0.14), transparent 34%);
+        filter: blur(36px);
+        transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+        transition: transform 0.25s ease-out;
+      }
+
+      .intro-floor-grid {
+        position: absolute;
+        left: -20%;
+        right: -20%;
+        bottom: -26%;
+        height: 54%;
+        pointer-events: none;
+        background-image:
+          linear-gradient(to right, rgba(34, 211, 238, 0.14) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(168, 85, 247, 0.18) 1px, transparent 1px);
+        background-size: 54px 44px;
+        transform: perspective(560px) rotateX(68deg);
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.7) 55%, transparent 100%);
+      }
+
+      .skip-intro-btn {
+        position: absolute;
+        top: 20px;
+        right: 22px;
+        z-index: 6;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.32);
+        color: #e2e8f0;
+        font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+      }
+
+      .skip-intro-btn:hover {
+        border-color: #22d3ee;
+        background: rgba(34, 211, 238, 0.14);
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+      }
+
+      /* Cổng năng lượng 3D ở chính giữa */
+      .portal-stage {
+        position: relative;
+        z-index: 3;
+        width: min(760px, 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1200px;
+      }
+
+      .portal-rings {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .pulse-ring {
+        position: absolute;
+        width: min(440px, 78vw);
+        height: min(440px, 78vw);
+        border-radius: 50%;
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        box-shadow: 0 0 28px rgba(168, 85, 247, 0.2);
+        animation: ringExpand 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+
+      .pulse-ring.delay-1 {
+        animation-delay: 1.8s;
+        border-color: rgba(168, 85, 247, 0.36);
+      }
+
+      .pulse-ring.delay-2 {
+        animation-delay: 3.6s;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .orbit-aura {
+        position: absolute;
+        width: min(520px, 88vw);
+        height: min(520px, 88vw);
+        border-radius: 50%;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          rgba(34, 211, 238, 0.42) 60deg,
+          transparent 130deg,
+          rgba(168, 85, 247, 0.5) 210deg,
+          transparent 290deg,
+          rgba(255, 255, 255, 0.32) 330deg,
+          transparent 360deg
+        );
+        filter: blur(2px);
+        mask-image: radial-gradient(circle, transparent 62%, black 66%, black 68%, transparent 72%);
+        -webkit-mask-image: radial-gradient(circle, transparent 62%, black 66%, black 68%, transparent 72%);
+        animation: portalSpin 14s linear infinite;
+      }
+
+      .portal-glass {
+        position: relative;
+        width: min(620px, 100%);
+        padding: 46px 34px 40px;
+        border-radius: 28px;
+        text-align: center;
+        background: linear-gradient(
+          155deg,
+          rgba(15, 23, 42, 0.72) 0%,
+          rgba(17, 16, 46, 0.62) 55%,
+          rgba(9, 14, 34, 0.78) 100%
+        );
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(168, 85, 247, 0.42);
+        box-shadow:
+          0 0 0 1px rgba(34, 211, 238, 0.2) inset,
+          0 0 42px rgba(168, 85, 247, 0.26),
+          0 0 90px rgba(34, 211, 238, 0.16),
+          0 28px 65px rgba(2, 6, 23, 0.85);
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+        transition: transform 0.22s ease-out, box-shadow 0.5s ease;
+        overflow: hidden;
+      }
+
+      .portal-glass::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border-radius: 30px;
+        padding: 2px;
+        background: conic-gradient(
+          from var(--portal-angle, 0deg),
+          rgba(34, 211, 238, 0.85),
+          rgba(168, 85, 247, 0.85),
+          rgba(255, 255, 255, 0.9),
+          rgba(168, 85, 247, 0.85),
+          rgba(34, 211, 238, 0.85)
+        );
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        -webkit-mask-composite: xor;
+        opacity: 0.72;
+        pointer-events: none;
+      }
+
+      .intro-overlay.is-entering .portal-glass {
+        transform: scale(1.45);
+        box-shadow:
+          0 0 110px rgba(34, 211, 238, 0.9),
+          0 0 180px rgba(168, 85, 247, 0.85);
+      }
+
+      .energy-burst {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+          circle at center,
+          rgba(255, 255, 255, 0.95) 0%,
+          rgba(34, 211, 238, 0.65) 26%,
+          rgba(168, 85, 247, 0.45) 55%,
+          transparent 75%
+        );
+      }
+
+      .energy-burst.is-firing {
+        animation: flashBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* Hiệu ứng xuất hiện lần lượt Fade In + Blur */
+      .intro-seq {
+        opacity: 0;
+        filter: blur(12px);
+        transform: translateY(16px);
+      }
+
+      .intro-overlay.intro-active .intro-seq {
+        animation: fadeBlurIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation-delay: var(--d, 0.1s);
+      }
+
+      .intro-kicker {
+        margin: 0 0 12px;
+        font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        color: #67e8f9;
+        text-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
+      }
+
+      .intro-name {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 5vw, 46px);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+        background: linear-gradient(115deg, #ffffff 15%, #a5f3fc 48%, #d8b4fe 85%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.45));
+      }
+
+      .intro-role {
+        margin: 0 0 14px;
+        font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+        font-size: clamp(14px, 2.3vw, 17px);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #e2e8f0;
+      }
+
+      .intro-quote {
+        margin: 0 auto 28px;
+        max-width: 470px;
+        font-size: 14.5px;
+        font-style: italic;
+        color: #cbd5e1;
+      }
+
+      /* Nút ENTER MY WORLD có ánh sáng chạy xung quanh */
+      .enter-btn-wrap {
+        display: inline-block;
+        position: relative;
+        margin-bottom: 20px;
+      }
+
+      .enter-world-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px 34px;
+        border-radius: 999px;
+        border: 0;
+        background: #0b1128;
+        color: #ffffff;
+        font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+        font-size: 14.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        cursor: pointer;
+        overflow: hidden;
+        z-index: 1;
+        box-shadow:
+          0 0 24px rgba(34, 211, 238, 0.35),
+          0 0 46px rgba(168, 85, 247, 0.25);
+        transition: transform 0.22s ease, box-shadow 0.25s ease;
+      }
+
+      .enter-world-btn::before {
+        content: "";
+        position: absolute;
+        inset: -120%;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          #22d3ee 75deg,
+          #ffffff 120deg,
+          #a855f7 195deg,
+          transparent 265deg,
+          #22d3ee 360deg
+        );
+        animation: borderSweep 3.2s linear infinite;
+        z-index: -2;
+      }
+
+      .enter-world-btn::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #0d1534 0%, #171238 100%);
+        z-index: -1;
+        transition: background 0.25s ease;
+      }
+
+      .enter-world-btn:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow:
+          0 0 32px rgba(34, 211, 238, 0.65),
+          0 0 64px rgba(168, 85, 247, 0.45);
+      }
+
+      .enter-world-btn:hover::after {
+        background: linear-gradient(135deg, #13224e 0%, #241754 100%);
+      }
+
+      .enter-world-btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(34, 211, 238, 0.35) 55%, transparent 72%);
+        transform: scale(0);
+        animation: buttonShockwave 0.7s ease-out forwards;
+        pointer-events: none;
+      }
+
+      .intro-explore-caption {
+        margin: 0;
+        font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        color: rgba(203, 213, 225, 0.75);
+      }
+
+      /* ==================== WEBSITE PORTFOLIO CHÍNH ==================== */
+      .portfolio-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 1;
+        transition: opacity 0.6s ease;
+      }
+
+      body.intro-locked .portfolio-bg {
+        opacity: 0;
+      }
+
+      .portfolio-aurora {
+        position: absolute;
+        inset: -15%;
+        background:
+          radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.14), transparent 38%),
+          radial-gradient(circle at 78% 35%, rgba(34, 211, 238, 0.12), transparent 40%),
+          radial-gradient(circle at 52% 82%, rgba(56, 189, 248, 0.1), transparent 42%);
+        filter: blur(42px);
+        transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0);
+        animation: auroraDrift 20s ease-in-out infinite alternate;
+      }
+
+      [data-theme="light"] .portfolio-aurora {
+        background:
+          radial-gradient(circle at 22% 22%, rgba(15, 118, 110, 0.08), transparent 40%),
+          radial-gradient(circle at 80% 70%, rgba(124, 58, 237, 0.06), transparent 42%);
+      }
+
+      #portfolioBgCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .page-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 18px 60px;
+        opacity: 1;
+        transform: scale(1);
+        transition:
+          opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      body.intro-locked .page-wrap {
+        opacity: 0;
+        transform: scale(0.95);
+        pointer-events: none;
+      }
+
+      /* Scroll Reveal cơ bản cho các phần của Portfolio */
+      [data-reveal] {
+        opacity: 0;
+        transition:
+          opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+      }
+
+      [data-reveal="fade-up"] {
+        transform: translateY(28px);
+      }
+
+      [data-reveal="slide-in"] {
+        transform: translateX(-28px);
+      }
+
+      [data-reveal="blur-reveal"] {
+        filter: blur(10px);
+        transform: translateY(20px);
+      }
+
+      [data-reveal].is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-back,
+      .btn-theme,
+      .btn-replay,
+      .btn-primary,
+      .btn-outline {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.22s ease;
+      }
+
+      .btn-back,
+      .btn-theme,
+      .btn-replay,
+      .btn-outline {
+        background: var(--bg-card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--text-main);
+      }
+
+      .btn-back:hover,
+      .btn-theme:hover,
+      .btn-replay:hover,
+      .btn-outline:hover {
+        transform: translateY(-2px) scale(1.02);
+        border-color: var(--brand);
+        box-shadow: 0 0 20px var(--brand-soft);
+      }
+
+      .btn-replay {
+        border-color: rgba(168, 85, 247, 0.4);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #7c3aed 100%);
+        color: #ffffff;
+        border-color: rgba(103, 232, 249, 0.35);
+      }
+
+      [data-theme="dark"] .btn-primary {
+        background: linear-gradient(135deg, #06b6d4 0%, #9333ea 100%);
+        color: #ffffff;
+        font-weight: 700;
+      }
+
+      .btn-primary::after,
+      .btn-outline::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -120%;
+        width: 75%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.28),
+          transparent
+        );
+        transform: skewX(-22deg);
+        transition: left 0.55s ease;
+        pointer-events: none;
+      }
+
+      .btn-primary:hover::after,
+      .btn-outline:hover::after {
+        left: 145%;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 8px 26px rgba(34, 211, 238, 0.35);
+      }
+
+      .hero-card,
+      .section-card,
+      .info-item {
+        background: var(--bg-card);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-card,
+      .section-card {
+        border-radius: 22px;
+      }
+
+      .hero-card {
+        padding: 28px;
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+
+      /* 1. Giới thiệu cá nhân: Avatar Zoom + Fade, Tên từng chữ, Role Text Reveal, Mô tả từng dòng */
+      .avatar-box {
+        width: 112px;
+        height: 112px;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 3px solid var(--brand);
+        box-shadow: 0 0 24px var(--brand-soft);
+        background: var(--bg-soft);
+        flex-shrink: 0;
+        opacity: 0;
+        transform: scale(0.74);
+        transition:
+          opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+          transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+          box-shadow 0.3s ease;
+      }
+
+      .hero-card.is-visible .avatar-box {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .avatar-box:hover {
+        box-shadow:
+          0 0 28px rgba(34, 211, 238, 0.45),
+          0 0 42px rgba(168, 85, 247, 0.25);
+      }
+
+      .avatar-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s ease;
+      }
+
+      .avatar-box:hover img {
+        transform: scale(1.06);
+      }
+
+      .role-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 12.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+        transition:
+          clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+          opacity 0.45s ease 0.18s;
+      }
+
+      .hero-card.is-visible .role-pill {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+      }
+
+      .hero-title {
+        margin: 0 0 4px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .char-unit {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(16px) scale(0.9);
+        filter: blur(6px);
+        transition:
+          opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: calc(160ms + var(--ci, 0) * 32ms);
+      }
+
+      .hero-card.is-visible .char-unit {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+
+      .hero-handle {
+        margin: 0 0 10px;
+        color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0;
+        clip-path: inset(0 100% 0 0);
+        transition:
+          clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+          opacity 0.45s ease 0.42s;
+      }
+
+      .hero-card.is-visible .hero-handle {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+      }
+
+      .hero-desc {
+        margin: 0 0 16px;
+        color: var(--text-main);
+        font-size: 15px;
+      }
+
+      .desc-line {
+        display: block;
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(4px);
+        transition:
+          opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: calc(500ms + var(--dl, 0) * 150ms);
+      }
+
+      .hero-card.is-visible .desc-line {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .hero-actions > * {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.22s ease,
+          border-color 0.2s ease;
+      }
+
+      .hero-card.is-visible .hero-actions > * {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hero-card.is-visible .hero-actions > *:nth-child(1) {
+        transition-delay: 0.72s;
+      }
+      .hero-card.is-visible .hero-actions > *:nth-child(2) {
+        transition-delay: 0.82s;
+      }
+      .hero-card.is-visible .hero-actions > *:nth-child(3) {
+        transition-delay: 0.92s;
+      }
+
+      .hero-card.is-visible .hero-actions > *:hover {
+        transition-delay: 0s;
+        transform: translateY(-3px) scale(1.03);
+      }
+
+      /* 2. Thông tin cá nhân: Stagger Fade Up + Hover nâng thẻ + Icon chuyển động */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .info-item {
+        border-radius: 16px;
+        padding: 16px;
+        transition:
+          opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .info-item.is-visible:hover {
+        transition-delay: 0ms;
+        transform: translateY(-6px);
+        border-color: var(--brand);
+        box-shadow:
+          0 12px 28px rgba(34, 211, 238, 0.16),
+          0 0 0 1px rgba(34, 211, 238, 0.18);
+      }
+
+      .info-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .info-icon {
+        display: inline-block;
+        font-size: 14px;
+        animation: iconBob 3.6s ease-in-out infinite;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .info-item:hover .info-icon {
+        transform: scale(1.22) rotate(-8deg);
+      }
+
+      .info-value {
+        font-size: 14.5px;
+        font-weight: 700;
+        word-break: break-word;
+      }
+
+      .section-card {
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      .section-heading {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .section-sub {
+        margin: 0 0 18px;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      /* 3. Kỹ năng: Xuất hiện lần lượt + Hover phóng to phát sáng + Floating nhẹ */
+      .skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .skill-chip {
+        opacity: 0;
+        transform: translateY(16px) scale(0.88);
+        padding: 0;
+        border-radius: 11px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        font-weight: 600;
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.22s ease,
+          background-color 0.22s ease,
+          box-shadow 0.25s ease;
+        transition-delay: calc(var(--si, 0) * 55ms), calc(var(--si, 0) * 55ms), 0s, 0s, 0s;
+      }
+
+      .skills-section.is-visible .skill-chip {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      .skill-float {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 15px;
+        animation: chipFloat 4.2s ease-in-out infinite;
+        animation-delay: calc(var(--si, 0) * -0.45s);
+      }
+
+      .skills-section.is-visible .skill-chip:hover {
+        transition-delay: 0s;
+        transform: translateY(-4px) scale(1.08);
+        border-color: var(--brand);
+        background: var(--brand-soft);
+        box-shadow:
+          0 0 18px rgba(34, 211, 238, 0.32),
+          0 0 28px rgba(168, 85, 247, 0.2);
+      }
+
+      /* 4. Dự án: Scroll Reveal + Hover nghiêng 3D + Phóng to hình ảnh + Viền sáng */
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        perspective: 1100px;
+      }
+
+      .project-reveal {
+        display: flex;
+      }
+
+      .project-card {
+        position: relative;
+        width: 100%;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        transform-style: preserve-3d;
+        transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg)) translateY(0);
+        transition:
+          transform 0.22s ease-out,
+          border-color 0.25s ease,
+          box-shadow 0.28s ease;
+        overflow: hidden;
+      }
+
+      .project-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(34, 211, 238, 0.16),
+          rgba(168, 85, 247, 0.08) 45%,
+          transparent 72%
+        );
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+      }
+
+      .project-card:hover {
+        transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg)) translateY(-6px);
+        border-color: var(--brand);
+        box-shadow:
+          0 16px 34px rgba(2, 6, 23, 0.35),
+          0 0 24px rgba(34, 211, 238, 0.24),
+          0 0 0 1px rgba(168, 85, 247, 0.28);
+      }
+
+      .project-card:hover::before {
+        opacity: 1;
+      }
+
+      .project-thumb {
+        position: relative;
+        height: 108px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 27, 75, 0.8));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      [data-theme="light"] .project-thumb {
+        background: linear-gradient(135deg, #e0f2fe, #ede9fe);
+      }
+
+      .project-thumb svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .project-card:hover .project-thumb svg {
+        transform: scale(1.09);
+      }
+
+      .project-inner-seq {
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--inner-d, 80ms);
+      }
+
+      .project-reveal.is-visible .project-inner-seq {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .project-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .project-title {
+        margin: 0 0 6px;
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      .project-desc {
+        margin: 0;
+        font-size: 13.8px;
+        color: var(--text-muted);
+      }
+
+      .project-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .project-tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+      }
+
+      .project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--brand);
+        text-decoration: none;
+        margin-top: 8px;
+        transition: transform 0.2s ease;
+      }
+
+      .project-link:hover {
+        text-decoration: underline;
+        transform: translateX(3px);
+      }
+
+      footer {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 13px;
+        margin-top: 12px;
+      }
+
+      @keyframes auroraDrift {
+        0% {
+          transform: translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0) scale(1);
+        }
+        100% {
+          transform: translate3d(calc(var(--bg-px, 0px) + 18px), calc(var(--bg-py, 0px) - 14px), 0) scale(1.06);
+        }
+      }
+
+      @keyframes iconBob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+
+      @keyframes chipFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+
+      @keyframes fadeBlurIn {
+        from {
+          opacity: 0;
+          filter: blur(12px);
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          filter: blur(0);
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes portalSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes borderSweep {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes ringExpand {
+        0% {
+          transform: scale(0.58);
+          opacity: 0.72;
+        }
+        75% {
+          opacity: 0.16;
+        }
+        100% {
+          transform: scale(1.42);
+          opacity: 0;
+        }
+      }
+
+      @keyframes buttonShockwave {
+        to {
+          transform: scale(4.2);
+          opacity: 0;
+        }
+      }
+
+      @keyframes flashBurst {
+        0% {
+          opacity: 0;
+          transform: scale(0.35);
+        }
+        35% {
+          opacity: 0.88;
+          transform: scale(1.1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.9);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .portal-glass {
+          padding: 36px 20px 30px;
+          border-radius: 22px;
+        }
+        .intro-kicker {
+          letter-spacing: 0.18em;
+          font-size: 11px;
+        }
+        .skip-intro-btn {
+          top: 14px;
+          right: 14px;
+          padding: 7px 13px;
+          font-size: 11px;
+        }
+        .hero-card {
+          grid-template-columns: 1fr;
+          text-align: center;
+          justify-items: center;
+        }
+        .hero-actions {
+          justify-content: center;
+        }
+        .info-grid,
+        .projects-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pulse-ring,
+        .orbit-aura,
+        .enter-world-btn::before,
+        .portfolio-aurora,
+        .info-icon,
+        .skill-float {
+          animation: none !important;
+        }
+        .intro-seq,
+        [data-reveal],
+        .avatar-box,
+        .role-pill,
+        .hero-handle,
+        .char-unit,
+        .desc-line,
+        .hero-actions > *,
+        .skill-chip,
+        .project-inner-seq {
+          opacity: 1 !important;
+          filter: none !important;
+          transform: none !important;
+          clip-path: none !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- MÀN HÌNH INTRO: DIGITAL UNIVERSE – ENTER MY WORLD -->
+    <div
+      class="intro-overlay"
+      id="introOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Màn hình chào mừng Digital Universe"
+    >
+      <div class="intro-nebula" id="introNebula" aria-hidden="true"></div>
+      <div class="intro-floor-grid" aria-hidden="true"></div>
+      <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
+
+      <button type="button" class="skip-intro-btn" id="skipIntroBtn">
+        SKIP INTRO <span>→</span>
+      </button>
+
+      <div class="portal-stage">
+        <div class="portal-rings" aria-hidden="true">
+          <span class="pulse-ring"></span>
+          <span class="pulse-ring delay-1"></span>
+          <span class="pulse-ring delay-2"></span>
+          <span class="orbit-aura"></span>
+        </div>
+
+        <div class="portal-glass" id="portalGlass">
+          <p class="intro-kicker intro-seq" style="--d: 0.15s">
+            WELCOME TO MY UNIVERSE
+          </p>
+          <h1 class="intro-name intro-seq" style="--d: 0.35s">
+            HUỲNH DUY KHANG
+          </h1>
+          <p class="intro-role intro-seq" style="--d: 0.55s">
+            Frontend Developer | Creative Coder
+          </p>
+          <p class="intro-quote intro-seq" style="--d: 0.72s">
+            “Every line of code creates a new possibility.”
+          </p>
+
+          <div class="enter-btn-wrap intro-seq" style="--d: 0.9s">
+            <button type="button" class="enter-world-btn" id="enterWorldBtn">
+              ENTER MY WORLD
+            </button>
+          </div>
+
+          <p class="intro-explore-caption intro-seq" style="--d: 1.05s">
+            SCROLL LESS. EXPLORE MORE.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="energy-burst" id="energyBurst" aria-hidden="true"></div>
+
+    <!-- NỀN ÁNH SÁNG & HẠT CHO PORTFOLIO CHÍNH -->
+    <div class="portfolio-bg" aria-hidden="true">
+      <div class="portfolio-aurora" id="portfolioAurora"></div>
+      <canvas id="portfolioBgCanvas"></canvas>
+    </div>
+
+    <!-- WEBSITE PORTFOLIO CHÍNH -->
+    <div class="page-wrap" id="portfolioContent">
+      <header class="topbar" data-reveal="fade-up" style="--reveal-delay: 40ms">
+        <a class="btn-back" href="./">← Quay lại Letters Social Mini</a>
+        <div class="topbar-right">
+          <button type="button" class="btn-replay" id="replayIntroBtn">
+            ✨ Replay Intro
+          </button>
+          <button type="button" class="btn-theme" id="themeToggle">
+            ☀️ Chế độ sáng
+          </button>
+        </div>
+      </header>
+
+      <section class="hero-card" id="heroCard" data-reveal="fade-up" style="--reveal-delay: 60ms">
+        <div class="avatar-box">
+          <img
+            src="https://i.pravatar.cc/150?img=12"
+            alt="Ảnh đại diện Huỳnh Duy Khang"
+          />
+        </div>
+        <div>
+          <span class="role-pill">✦ Sinh viên CNTT • Lập trình Web</span>
+          <h1 class="hero-title" id="heroNameText" aria-label="Huỳnh Duy Khang">
+            Huỳnh Duy Khang
+          </h1>
+          <p class="hero-handle">@lyvanteo • TP. Hồ Chí Minh</p>
+          <p class="hero-desc">
+            <span class="desc-line" style="--dl: 0">
+              Mình là sinh viên Công nghệ Thông tin tại
+              <strong>Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh</strong>.
+            </span>
+            <span class="desc-line" style="--dl: 1">
+              Mình yêu thích xây dựng giao diện web thân thiện với HTML, CSS,
+              JavaScript và React,
+            </span>
+            <span class="desc-line" style="--dl: 2">
+              tập trung vào trải nghiệm người dùng mượt mà, trực quan và dễ sử dụng.
+            </span>
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="./">🚀 Mở Letters Social Mini 5.0</a>
+            <a
+              class="btn-outline"
+              href="https://github.com/thanhbt1705-rgb/Trang_Ca_Nhan"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              💻 GitHub Repo
+            </a>
+            <a class="btn-outline" href="mailto:KhanghuynhIt123@gmail.com">
+              ✉️ Gửi Email
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-grid" aria-label="Thông tin tóm tắt">
+        <div class="info-item" data-reveal="fade-up" style="--reveal-delay: 0ms">
+          <span class="info-label">
+            <span class="info-icon" aria-hidden="true">🎓</span> Đang học tại
+          </span>
+          <div class="info-value">
+            Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh
+          </div>
+        </div>
+        <div class="info-item" data-reveal="fade-up" style="--reveal-delay: 130ms">
+          <span class="info-label">
+            <span class="info-icon" aria-hidden="true">📍</span> Nơi sống
+          </span>
+          <div class="info-value">TP. Hồ Chí Minh</div>
+        </div>
+        <div class="info-item" data-reveal="fade-up" style="--reveal-delay: 260ms">
+          <span class="info-label">
+            <span class="info-icon" aria-hidden="true">✉️</span> Email liên hệ
+          </span>
+          <div class="info-value">KhanghuynhIt123@gmail.com</div>
+        </div>
+      </section>
+
+      <section class="section-card skills-section" data-reveal="slide-in">
+        <h2 class="section-heading">Kỹ năng &amp; Công nghệ thực hành</h2>
+        <p class="section-sub">
+          Các kiến thức nền tảng và thư viện mình đã sử dụng trong môn Ứng dụng Web.
+        </p>
+        <div class="skills-list">
+          <span class="skill-chip" style="--si: 0"><span class="skill-float" style="--si: 0">HTML5 / CSS3</span></span>
+          <span class="skill-chip" style="--si: 1"><span class="skill-float" style="--si: 1">JavaScript (ES6+)</span></span>
+          <span class="skill-chip" style="--si: 2"><span class="skill-float" style="--si: 2">React 19</span></span>
+          <span class="skill-chip" style="--si: 3"><span class="skill-float" style="--si: 3">React Router DOM</span></span>
+          <span class="skill-chip" style="--si: 4"><span class="skill-float" style="--si: 4">REST API &amp; Fetch</span></span>
+          <span class="skill-chip" style="--si: 5"><span class="skill-float" style="--si: 5">Mapbox GL JS &amp; Leaflet</span></span>
+          <span class="skill-chip" style="--si: 6"><span class="skill-float" style="--si: 6">Bootstrap</span></span>
+          <span class="skill-chip" style="--si: 7"><span class="skill-float" style="--si: 7">Vite &amp; Git / GitHub Pages</span></span>
+        </div>
+      </section>
+
+      <section class="section-card projects-section" data-reveal="blur-reveal">
+        <h2 class="section-heading">Các dự án mình đã làm</h2>
+        <p class="section-sub">
+          Tổng hợp những dự án thực hành từ cơ bản đến ứng dụng React hoàn chỉnh.
+        </p>
+
+        <div class="projects-grid">
+          <div class="project-reveal" data-reveal="fade-up" style="--reveal-delay: 0ms">
+            <article class="project-card">
+              <div>
+                <div class="project-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 320 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="320" height="110" fill="url(#pg1)" fill-opacity="0.25" />
+                    <rect x="24" y="18" width="124" height="74" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#22D3EE" stroke-opacity="0.55" />
+                    <circle cx="42" cy="36" r="8" fill="#22D3EE" />
+                    <rect x="58" y="31" width="68" height="6" rx="3" fill="#E2E8F0" fill-opacity="0.85" />
+                    <rect x="58" y="42" width="46" height="4" rx="2" fill="#94A3B8" fill-opacity="0.7" />
+                    <rect x="34" y="56" width="102" height="6" rx="3" fill="#CBD5E1" fill-opacity="0.55" />
+                    <rect x="34" y="68" width="76" height="6" rx="3" fill="#A855F7" fill-opacity="0.7" />
+                    <rect x="168" y="18" width="128" height="74" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#A855F7" stroke-opacity="0.55" />
+                    <path d="M188 74C198 52 212 48 228 58C242 66 254 44 276 34" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="232" cy="54" r="6" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2" />
+                    <defs>
+                      <linearGradient id="pg1" x1="0" y1="0" x2="320" y2="110" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#22D3EE" />
+                        <stop offset="1" stop-color="#A855F7" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="project-inner-seq" style="--inner-d: 90ms">
+                  <span class="project-badge">Dự án nổi bật • Phiên bản 5.0</span>
+                  <h3 class="project-title">Letters Social Mini (React SPA)</h3>
+                  <p class="project-desc">
+                    Mạng xã hội mini phát triển qua các buổi học: đăng bài &amp; lọc
+                    chủ đề, thả cảm xúc &amp; bình luận, thông báo &amp; danh sách bạn
+                    bè, chế độ Sáng/Tối, kết nối REST API (JSONPlaceholder), bản đồ
+                    Mapbox kèm định vị GPS/Esri dự phòng và điều hướng đa trang với
+                    React Router.
+                  </p>
+                </div>
+              </div>
+              <div class="project-inner-seq" style="--inner-d: 170ms">
+                <div class="project-tags">
+                  <span class="project-tag">React 19</span>
+                  <span class="project-tag">React Router</span>
+                  <span class="project-tag">REST API</span>
+                  <span class="project-tag">Mapbox GL JS</span>
+                </div>
+                <a class="project-link" href="./">Xem ứng dụng đang chạy →</a>
+              </div>
+            </article>
+          </div>
+
+          <div class="project-reveal" data-reveal="fade-up" style="--reveal-delay: 140ms">
+            <article class="project-card">
+              <div>
+                <div class="project-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 320 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="320" height="110" fill="url(#pg2)" fill-opacity="0.25" />
+                    <rect x="30" y="20" width="76" height="70" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#22D3EE" stroke-opacity="0.5" />
+                    <rect x="40" y="30" width="56" height="28" rx="6" fill="#22D3EE" fill-opacity="0.22" />
+                    <rect x="40" y="66" width="44" height="5" rx="2.5" fill="#E2E8F0" fill-opacity="0.85" />
+                    <rect x="40" y="76" width="32" height="5" rx="2.5" fill="#A855F7" />
+                    <rect x="122" y="20" width="76" height="70" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#A855F7" stroke-opacity="0.5" />
+                    <rect x="132" y="30" width="56" height="28" rx="6" fill="#A855F7" fill-opacity="0.24" />
+                    <rect x="132" y="66" width="48" height="5" rx="2.5" fill="#E2E8F0" fill-opacity="0.85" />
+                    <rect x="132" y="76" width="36" height="5" rx="2.5" fill="#22D3EE" />
+                    <rect x="214" y="20" width="76" height="70" rx="10" fill="#0F172A" fill-opacity="0.75" stroke="#38BDF8" stroke-opacity="0.6" />
+                    <circle cx="252" cy="48" r="14" stroke="#22D3EE" stroke-width="2.2" />
+                    <path d="M246 48L250 52L259 43" stroke="#A855F7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="228" y="72" width="48" height="6" rx="3" fill="#22D3EE" fill-opacity="0.8" />
+                    <defs>
+                      <linearGradient id="pg2" x1="0" y1="0" x2="320" y2="110" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#A855F7" />
+                        <stop offset="1" stop-color="#38BDF8" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="project-inner-seq" style="--inner-d: 140ms">
+                  <span class="project-badge">Thực hành State &amp; Component</span>
+                  <h3 class="project-title">Shopping Cart — Giỏ hàng Công nghệ</h3>
+                  <p class="project-desc">
+                    Ứng dụng bán hàng trưng bày Laptop, Điện thoại, Máy tính bảng và
+                    Phụ kiện với component <code>ProductCard</code> và
+                    <code>CartSummary</code> tự động đếm số món, tính tổng tiền VNĐ
+                    và xóa nhanh giỏ hàng.
+                  </p>
+                </div>
+              </div>
+              <div class="project-inner-seq" style="--inner-d: 210ms">
+                <div class="project-tags">
+                  <span class="project-tag">React</span>
+                  <span class="project-tag">Props &amp; State</span>
+                  <span class="project-tag">List Rendering</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="project-reveal" data-reveal="fade-up" style="--reveal-delay: 80ms">
+            <article class="project-card">
+              <div>
+                <div class="project-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 320 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="320" height="110" fill="url(#pg3)" fill-opacity="0.25" />
+                    <rect x="34" y="20" width="252" height="22" rx="8" fill="#0F172A" fill-opacity="0.72" stroke="#22D3EE" stroke-opacity="0.55" />
+                    <rect x="46" y="28" width="110" height="6" rx="3" fill="#22D3EE" />
+                    <rect x="220" y="27" width="52" height="8" rx="4" fill="#A855F7" />
+                    <rect x="34" y="50" width="120" height="42" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#A855F7" stroke-opacity="0.5" />
+                    <circle cx="54" cy="71" r="10" fill="#A855F7" fill-opacity="0.6" />
+                    <rect x="72" y="64" width="66" height="5" rx="2.5" fill="#E2E8F0" />
+                    <rect x="72" y="74" width="48" height="4" rx="2" fill="#94A3B8" />
+                    <rect x="166" y="50" width="120" height="42" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#22D3EE" stroke-opacity="0.5" />
+                    <circle cx="186" cy="71" r="10" fill="#22D3EE" fill-opacity="0.6" />
+                    <rect x="204" y="64" width="66" height="5" rx="2.5" fill="#E2E8F0" />
+                    <rect x="204" y="74" width="48" height="4" rx="2" fill="#94A3B8" />
+                    <defs>
+                      <linearGradient id="pg3" x1="0" y1="0" x2="320" y2="110" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#06B6D4" />
+                        <stop offset="1" stop-color="#7C3AED" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="project-inner-seq" style="--inner-d: 100ms">
+                  <span class="project-badge">Thực hành Props &amp; Event</span>
+                  <h3 class="project-title">Catalog Sản phẩm &amp; Hồ sơ Sinh viên</h3>
+                  <p class="project-desc">
+                    Xây dựng giao diện danh sách sản phẩm theo danh mục với chức năng
+                    cộng dồn tổng tiền chọn trực tiếp và đặt lại về 0 VNĐ, cùng thẻ
+                    thông tin sinh viên <code>StudentCard</code> tái sử dụng.
+                  </p>
+                </div>
+              </div>
+              <div class="project-inner-seq" style="--inner-d: 170ms">
+                <div class="project-tags">
+                  <span class="project-tag">React</span>
+                  <span class="project-tag">State Lifting</span>
+                  <span class="project-tag">Component Tái sử dụng</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="project-reveal" data-reveal="fade-up" style="--reveal-delay: 200ms">
+            <article class="project-card">
+              <div>
+                <div class="project-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 320 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="320" height="110" fill="url(#pg4)" fill-opacity="0.25" />
+                    <circle cx="122" cy="55" r="9" fill="#22D3EE" />
+                    <ellipse cx="122" cy="55" rx="34" ry="13" stroke="#22D3EE" stroke-width="2" />
+                    <ellipse cx="122" cy="55" rx="34" ry="13" transform="rotate(60 122 55)" stroke="#A855F7" stroke-width="2" />
+                    <ellipse cx="122" cy="55" rx="34" ry="13" transform="rotate(120 122 55)" stroke="#38BDF8" stroke-width="2" />
+                    <rect x="180" y="34" width="96" height="42" rx="12" fill="#0F172A" fill-opacity="0.75" stroke="#22D3EE" stroke-opacity="0.55" />
+                    <rect x="196" y="47" width="64" height="6" rx="3" fill="#E2E8F0" />
+                    <rect x="206" y="59" width="44" height="6" rx="3" fill="#A855F7" />
+                    <defs>
+                      <linearGradient id="pg4" x1="0" y1="0" x2="320" y2="110" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#38BDF8" />
+                        <stop offset="1" stop-color="#C084FC" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="project-inner-seq" style="--inner-d: 140ms">
+                  <span class="project-badge">Nền tảng React + Vite</span>
+                  <h3 class="project-title">React Starter App</h3>
+                  <p class="project-desc">
+                    Dự án khởi đầu làm quen với cấu trúc dự án React hiện đại trên
+                    Vite, quản lý trạng thái bộ đếm tương tác (<code>Counter</code>) và
+                    tổ chức tài nguyên tĩnh.
+                  </p>
+                </div>
+              </div>
+              <div class="project-inner-seq" style="--inner-d: 210ms">
+                <div class="project-tags">
+                  <span class="project-tag">Vite</span>
+                  <span class="project-tag">JSX</span>
+                  <span class="project-tag">useState</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer data-reveal="fade-up" style="--reveal-delay: 80ms">
+        © 2026 Huỳnh Duy Khang (@lyvanteo) • Trang HTML giới thiệu bản thân &amp; dự án học tập
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const SESSION_KEY = "khang_portfolio_intro_seen";
+        const rootEl = document.documentElement;
+        const introEl = document.getElementById("introOverlay");
+        const portalGlass = document.getElementById("portalGlass");
+        const introNebula = document.getElementById("introNebula");
+        const enterBtn = document.getElementById("enterWorldBtn");
+        const skipBtn = document.getElementById("skipIntroBtn");
+        const replayBtn = document.getElementById("replayIntroBtn");
+        const energyBurst = document.getElementById("energyBurst");
+        const themeBtn = document.getElementById("themeToggle");
+        const canvas = document.getElementById("cosmosCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let isTransitioning = false;
+        let rafId = null;
+        let warpActive = false;
+        let width = 0;
+        let height = 0;
+        let targetMouseX = 0;
+        let targetMouseY = 0;
+        let mouseX = 0;
+        let mouseY = 0;
+        let portalAngle = 0;
+
+        let stars = [];
+        let networkNodes = [];
+        let spiralArms = [];
+
+        function createCosmosEntities() {
+          const area = Math.max(width * height, 320000);
+          const starCount = Math.min(130, Math.max(55, Math.floor(area / 12000)));
+          const nodeCount = Math.min(34, Math.max(16, Math.floor(area / 45000)));
+          const spiralCount = 90;
+
+          const palette = [
+            "34, 211, 238", // Cyan neon
+            "168, 85, 247", // Purple neon
+            "255, 255, 255", // Starlight white
+          ];
+
+          stars = Array.from({ length: starCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.7 + 0.4,
+            depth: Math.random() * 0.8 + 0.25,
+            speedY: (Math.random() - 0.5) * 0.22,
+            speedX: (Math.random() - 0.5) * 0.16,
+            twinkle: Math.random() * Math.PI * 2,
+            color: palette[Math.floor(Math.random() * palette.length)],
+          }));
+
+          networkNodes = Array.from({ length: nodeCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: Math.random() * 1.8 + 1.1,
+            color: Math.random() > 0.45 ? "34, 211, 238" : "168, 85, 247",
+          }));
+
+          spiralArms = Array.from({ length: spiralCount }, (_, i) => ({
+            angle: (i / spiralCount) * Math.PI * 6,
+            radius: 26 + Math.random() * Math.min(width, height) * 0.34,
+            speed: 0.004 + Math.random() * 0.005,
+            size: Math.random() * 2.1 + 0.8,
+            color: palette[i % palette.length],
+          }));
+        }
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          createCosmosEntities();
+        }
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, width, height);
+
+          mouseX += (targetMouseX - mouseX) * 0.07;
+          mouseY += (targetMouseY - mouseY) * 0.07;
+          portalAngle = (portalAngle + 0.8) % 360;
+          portalGlass.style.setProperty("--portal-angle", portalAngle + "deg");
+
+          const cx = width * 0.5 + mouseX * 18;
+          const cy = height * 0.5 + mouseY * 14;
+
+          // 1. Vẽ cổng xoáy thiên hà 3D phía sau khung kính
+          for (let i = 0; i < spiralArms.length; i++) {
+            const p = spiralArms[i];
+            p.angle += p.speed * (warpActive ? 5.5 : 1);
+            if (warpActive) {
+              p.radius += 6.5;
+            }
+            const px = cx + Math.cos(p.angle) * p.radius * 1.05;
+            const py = cy + Math.sin(p.angle) * p.radius * 0.72;
+            const alpha = Math.max(0.15, 1 - p.radius / (Math.min(width, height) * 0.44));
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.color}, ${alpha.toFixed(2)})`;
+            ctx.fill();
+          }
+
+          // 2. Vẽ các hạt sao & bụi vũ trụ chuyển động Parallax
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.x += s.speedX + (warpActive ? (s.x - cx) * 0.035 : 0);
+            s.y += s.speedY + (warpActive ? (s.y - cy) * 0.035 : 0);
+            s.twinkle += 0.035;
+
+            if (s.x < -10) s.x = width + 10;
+            if (s.x > width + 10) s.x = -10;
+            if (s.y < -10) s.y = height + 10;
+            if (s.y > height + 10) s.y = -10;
+
+            const ox = s.x - mouseX * 28 * s.depth;
+            const oy = s.y - mouseY * 22 * s.depth;
+            const alpha = 0.35 + 0.55 * Math.abs(Math.sin(s.twinkle));
+
+            ctx.beginPath();
+            ctx.arc(ox, oy, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(2)})`;
+            ctx.fill();
+          }
+
+          // 3. Vẽ các điểm & đường kết nối kỹ thuật số (Digital Mesh)
+          const linkDistance = Math.min(165, Math.max(115, width * 0.14));
+          for (let i = 0; i < networkNodes.length; i++) {
+            const a = networkNodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > width) a.vx *= -1;
+            if (a.y < 0 || a.y > height) a.vy *= -1;
+
+            const ax = a.x - mouseX * 16;
+            const ay = a.y - mouseY * 12;
+
+            ctx.beginPath();
+            ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${a.color}, 0.72)`;
+            ctx.fill();
+
+            for (let j = i + 1; j < networkNodes.length; j++) {
+              const b = networkNodes[j];
+              const bx = b.x - mouseX * 16;
+              const by = b.y - mouseY * 12;
+              const dist = Math.hypot(ax - bx, ay - by);
+              if (dist < linkDistance) {
+                const lineAlpha = (1 - dist / linkDistance) * 0.24;
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(bx, by);
+                ctx.strokeStyle = `rgba(34, 211, 238, ${lineAlpha.toFixed(3)})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+          }
+
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        function startCosmos() {
+          stopCosmos();
+          resizeCanvas();
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        function stopCosmos() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        }
+
+        function spawnButtonRipple(event) {
+          const rect = enterBtn.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          const size = Math.max(rect.width, rect.height);
+          const x = (event.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+          const y = (event.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+          ripple.className = "btn-ripple";
+          ripple.style.width = size + "px";
+          ripple.style.height = size + "px";
+          ripple.style.left = x + "px";
+          ripple.style.top = y + "px";
+          enterBtn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 720);
+        }
+
+        function finishIntro(durationMs) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          document.body.classList.remove("intro-locked");
+          onPortfolioEnter(durationMs > 500 ? 180 : 40);
+          setTimeout(() => {
+            introEl.classList.add("is-hidden");
+            introEl.classList.remove("is-entering", "is-skipping", "intro-active");
+            energyBurst.classList.remove("is-firing");
+            warpActive = false;
+            isTransitioning = false;
+            stopCosmos();
+          }, durationMs);
+        }
+
+        function handleEnterWorld(event) {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          warpActive = true;
+          spawnButtonRipple(event);
+          energyBurst.classList.add("is-firing");
+          introEl.classList.add("is-entering");
+          finishIntro(860);
+        }
+
+        function handleSkipIntro() {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          introEl.classList.add("is-skipping");
+          finishIntro(460);
+        }
+
+        function playIntro() {
+          window.scrollTo(0, 0);
+          onPortfolioReset();
+          isTransitioning = false;
+          warpActive = false;
+          rootEl.classList.remove("intro-skipped");
+          introEl.classList.remove("is-hidden", "is-entering", "is-skipping", "intro-active");
+          document.body.classList.add("intro-locked");
+          void introEl.offsetWidth;
+          introEl.classList.add("intro-active");
+          startCosmos();
+        }
+
+        // ==================== ANIMATION CHO PORTFOLIO CHÍNH ====================
+        const prefersReduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const heroNameEl = document.getElementById("heroNameText");
+        const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+        const projectCards = Array.from(document.querySelectorAll(".project-card"));
+        const portfolioAurora = document.getElementById("portfolioAurora");
+        const bgCanvas = document.getElementById("portfolioBgCanvas");
+        const bgCtx = bgCanvas.getContext("2d");
+
+        let revealObserver = null;
+        let enterTimer = null;
+        let bgRafId = null;
+        let bgWidth = 0;
+        let bgHeight = 0;
+        let bgParticles = [];
+        let bgTargetX = 0;
+        let bgTargetY = 0;
+        let bgMouseX = 0;
+        let bgMouseY = 0;
+
+        // 1. Tách tên Huỳnh Duy Khang thành từng ký tự để chạy hiệu ứng xuất hiện
+        function splitHeroNameChars() {
+          if (!heroNameEl) return;
+          const rawText = heroNameEl.textContent.trim();
+          const words = rawText.split(/\s+/);
+          let charIdx = 0;
+          heroNameEl.textContent = "";
+
+          words.forEach((word, wIdx) => {
+            const wordSpan = document.createElement("span");
+            wordSpan.className = "hero-word";
+
+            Array.from(word).forEach((ch) => {
+              const span = document.createElement("span");
+              span.className = "char-unit";
+              span.style.setProperty("--ci", String(charIdx));
+              span.textContent = ch;
+              wordSpan.appendChild(span);
+              charIdx += 1;
+            });
+
+            heroNameEl.appendChild(wordSpan);
+            if (wIdx < words.length - 1) {
+              heroNameEl.appendChild(document.createTextNode(" "));
+            }
+          });
+        }
+
+        // 2. Scroll Reveal tuần tự bằng IntersectionObserver
+        function startScrollReveal() {
+          if (revealObserver) {
+            revealObserver.disconnect();
+            revealObserver = null;
+          }
+
+          if (prefersReduced || !("IntersectionObserver" in window)) {
+            revealEls.forEach((el) => el.classList.add("is-visible"));
+            return;
+          }
+
+          revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            {
+              threshold: 0.14,
+              rootMargin: "0px 0px -30px 0px",
+            },
+          );
+
+          revealEls.forEach((el) => revealObserver.observe(el));
+        }
+
+        function onPortfolioEnter(delayMs) {
+          clearTimeout(enterTimer);
+          enterTimer = setTimeout(() => {
+            startScrollReveal();
+            startPortfolioBg();
+          }, delayMs);
+        }
+
+        function onPortfolioReset() {
+          clearTimeout(enterTimer);
+          if (revealObserver) {
+            revealObserver.disconnect();
+            revealObserver = null;
+          }
+          stopPortfolioBg();
+          if (!prefersReduced) {
+            revealEls.forEach((el) => el.classList.remove("is-visible"));
+          }
+        }
+
+        // 3. Nghiêng 3D + viền sáng theo chuột trên từng thẻ dự án
+        projectCards.forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            if (prefersReduced || e.pointerType === "touch") return;
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+            card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+            card.style.setProperty("--card-rx", ((0.5 - py) * 9).toFixed(2) + "deg");
+            card.style.setProperty("--card-ry", ((px - 0.5) * 10).toFixed(2) + "deg");
+          });
+
+          card.addEventListener("pointerleave", () => {
+            card.style.setProperty("--card-rx", "0deg");
+            card.style.setProperty("--card-ry", "0deg");
+          });
+        });
+
+        // 4. Hạt sáng nền nhẹ & Parallax cho Portfolio chính
+        function resizeBgCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          bgWidth = window.innerWidth;
+          bgHeight = window.innerHeight;
+          bgCanvas.width = bgWidth * dpr;
+          bgCanvas.height = bgHeight * dpr;
+          bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = Math.min(44, Math.max(20, Math.floor((bgWidth * bgHeight) / 36000)));
+          bgParticles = Array.from({ length: count }, (_, idx) => ({
+            x: Math.random() * bgWidth,
+            y: Math.random() * bgHeight,
+            r: Math.random() * 1.6 + 0.6,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: -0.08 - Math.random() * 0.22,
+            depth: Math.random() * 0.7 + 0.3,
+            phase: Math.random() * Math.PI * 2,
+            tone: idx % 2 === 0 ? "cyan" : "purple",
+          }));
+        }
+
+        function drawBgFrame() {
+          bgCtx.clearRect(0, 0, bgWidth, bgHeight);
+          bgMouseX += (bgTargetX - bgMouseX) * 0.06;
+          bgMouseY += (bgTargetY - bgMouseY) * 0.06;
+
+          const lightMode = rootEl.getAttribute("data-theme") === "light";
+          for (let i = 0; i < bgParticles.length; i++) {
+            const p = bgParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += 0.02;
+
+            if (p.x < -8) p.x = bgWidth + 8;
+            if (p.x > bgWidth + 8) p.x = -8;
+            if (p.y < -8) p.y = bgHeight + 8;
+
+            const px = p.x - bgMouseX * 20 * p.depth;
+            const py = p.y - bgMouseY * 14 * p.depth;
+            const alpha = (lightMode ? 0.16 : 0.28) + 0.18 * Math.abs(Math.sin(p.phase));
+            const rgb =
+              p.tone === "cyan"
+                ? lightMode
+                  ? "15, 118, 110"
+                  : "34, 211, 238"
+                : lightMode
+                  ? "124, 58, 237"
+                  : "168, 85, 247";
+
+            bgCtx.beginPath();
+            bgCtx.arc(px, py, p.r, 0, Math.PI * 2);
+            bgCtx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
+            bgCtx.fill();
+          }
+
+          bgRafId = requestAnimationFrame(drawBgFrame);
+        }
+
+        function startPortfolioBg() {
+          if (prefersReduced) return;
+          stopPortfolioBg();
+          resizeBgCanvas();
+          bgRafId = requestAnimationFrame(drawBgFrame);
+        }
+
+        function stopPortfolioBg() {
+          if (bgRafId !== null) {
+            cancelAnimationFrame(bgRafId);
+            bgRafId = null;
+          }
+          bgCtx.clearRect(0, 0, bgWidth, bgHeight);
+        }
+
+        window.addEventListener("pointermove", (e) => {
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+          if (!introEl.classList.contains("is-hidden")) {
+            targetMouseX = nx;
+            targetMouseY = ny;
+            portalGlass.style.setProperty("--rx", (-ny * 6).toFixed(2) + "deg");
+            portalGlass.style.setProperty("--ry", (nx * 7).toFixed(2) + "deg");
+            introNebula.style.setProperty("--px", (-nx * 24).toFixed(1) + "px");
+            introNebula.style.setProperty("--py", (-ny * 18).toFixed(1) + "px");
+            return;
+          }
+
+          if (!prefersReduced && portfolioAurora) {
+            bgTargetX = nx;
+            bgTargetY = ny;
+            portfolioAurora.style.setProperty("--bg-px", (-nx * 18).toFixed(1) + "px");
+            portfolioAurora.style.setProperty("--bg-py", (-ny * 14).toFixed(1) + "px");
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (!introEl.classList.contains("is-hidden")) {
+            resizeCanvas();
+          } else if (!prefersReduced) {
+            resizeBgCanvas();
+          }
+        });
+
+        splitHeroNameChars();
+
+        enterBtn.addEventListener("click", handleEnterWorld);
+        skipBtn.addEventListener("click", handleSkipIntro);
+        replayBtn.addEventListener("click", () => {
+          sessionStorage.removeItem(SESSION_KEY);
+          playIntro();
+        });
+
+        // Khởi chạy Intro lần đầu trong phiên nếu chưa xem
+        if (!rootEl.classList.contains("intro-skipped")) {
+          playIntro();
+        } else {
+          introEl.classList.add("is-hidden");
+          onPortfolioEnter(40);
+        }
+
+        // Chuyển đổi giao diện Sáng / Tối cho Portfolio
+        let isDark = true;
+        themeBtn.addEventListener("click", () => {
+          isDark = !isDark;
+          rootEl.setAttribute("data-theme", isDark ? "dark" : "light");
+          themeBtn.textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
+        });
+      })();
+    </script>
+  </body>
+</html>

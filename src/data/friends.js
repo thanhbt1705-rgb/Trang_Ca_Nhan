@@ -1,12 +1,20 @@
-// Danh sách bạn bè và lịch sử tin nhắn mẫu dùng cho bong bóng chat (ChatBubble.jsx)
+// Danh sách bạn bè (dùng cho cột Bạn bè bên phải, xem hồ sơ cá nhân & bong bóng chat)
 export const initialFriends = [
   {
     id: "minh-anh",
     name: "Nguyễn Minh Anh",
     shortName: "Minh Anh",
+    username: "@minhanh.react",
     avatar: "https://i.pravatar.cc/150?img=5",
+    coverIndex: 1,
     online: true,
     statusText: "Đang hoạt động",
+    bio: "Yêu thích Frontend & thiết kế giao diện thân thiện với React.",
+    school: "Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh",
+    location: "Quận 1, TP. Hồ Chí Minh",
+    email: "minhanh.dev@gmail.com",
+    followers: 214,
+    skills: ["React", "CSS3", "Figma", "Tailwind"],
     unread: 1,
     messages: [
       {
@@ -33,9 +41,17 @@ export const initialFriends = [
     id: "quoc-bao",
     name: "Trần Quốc Bảo",
     shortName: "Quốc Bảo",
+    username: "@quocbao.it",
     avatar: "https://i.pravatar.cc/150?img=11",
+    coverIndex: 2,
     online: true,
     statusText: "Đang hoạt động",
+    bio: "Đam mê JavaScript, Component Architecture và REST API.",
+    school: "Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh",
+    location: "Quận Bình Thạnh, TP. Hồ Chí Minh",
+    email: "quocbao.it@gmail.com",
+    followers: 165,
+    skills: ["JavaScript", "React", "Node.js", "Git"],
     unread: 1,
     messages: [
       {
@@ -50,9 +66,17 @@ export const initialFriends = [
     id: "thu-ha",
     name: "Phạm Thu Hà",
     shortName: "Thu Hà",
+    username: "@thuha.uiux",
     avatar: "https://i.pravatar.cc/150?img=9",
+    coverIndex: 3,
     online: true,
     statusText: "Đang hoạt động",
+    bio: "Tìm hiểu State, Hooks và trải nghiệm người dùng trên web.",
+    school: "Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh",
+    location: "Quận 3, TP. Hồ Chí Minh",
+    email: "thuha.ui@gmail.com",
+    followers: 289,
+    skills: ["HTML/CSS", "UI/UX", "React", "Bootstrap"],
     unread: 0,
     messages: [
       {
@@ -67,9 +91,17 @@ export const initialFriends = [
     id: "hoai-nam",
     name: "Lê Hoài Nam",
     shortName: "Hoài Nam",
+    username: "@hoainam.web",
     avatar: "https://i.pravatar.cc/150?img=15",
+    coverIndex: 0,
     online: false,
     statusText: "Hoạt động 12 phút trước",
+    bio: "Thích viết code sạch, tối ưu Props và tái sử dụng component.",
+    school: "Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh",
+    location: "TP. Thủ Đức, TP. Hồ Chí Minh",
+    email: "hoainam.web@gmail.com",
+    followers: 142,
+    skills: ["React", "TypeScript", "Vite", "SQL"],
     unread: 0,
     messages: [
       {
@@ -84,9 +116,17 @@ export const initialFriends = [
     id: "gia-huy",
     name: "Võ Gia Huy",
     shortName: "Gia Huy",
+    username: "@giahuy.dev",
     avatar: "https://i.pravatar.cc/150?img=14",
+    coverIndex: 2,
     online: true,
     statusText: "Đang hoạt động",
+    bio: "Cùng team xây dựng Letters Social Mini & học lập trình Web.",
+    school: "Trường Cao Đẳng Công Nghệ Thông Tin TP. Hồ Chí Minh",
+    location: "Quận Tân Bình, TP. Hồ Chí Minh",
+    email: "giahuy.dev@gmail.com",
+    followers: 198,
+    skills: ["HTML/CSS", "JavaScript", "React", "REST API"],
     unread: 0,
     messages: [
       {

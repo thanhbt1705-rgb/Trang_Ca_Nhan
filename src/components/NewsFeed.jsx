@@ -6,6 +6,7 @@ function NewsFeed({
   posts,
   searchQuery = "",
   highlightedPostId = null,
+  isDark = false,
   onLike,
   onReact,
   onAddComment,
@@ -34,6 +35,7 @@ function NewsFeed({
           index={index}
           searchQuery={searchQuery}
           isHighlighted={highlightedPostId === post.id}
+          isDark={isDark}
           onLike={onLike}
           onReact={onReact}
           onAddComment={onAddComment}

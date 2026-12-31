@@ -3,7 +3,13 @@ import { useState } from "react";
 const TOPIC_OPTIONS = ["Học tập", "Công nghệ", "Chia sẻ"];
 
 // Biểu mẫu tạo bài viết mới (Buổi 8: đợi kết quả POST từ onAddPost trước khi reset)
-function CreatePostForm({ profile, onAddPost, sending = false }) {
+function CreatePostForm({
+  profile,
+  onAddPost,
+  sending = false,
+  attachedLocation = null,
+  onClearLocation,
+}) {
   const [content, setContent] = useState("");
   const [topic, setTopic] = useState("Học tập");
   const [error, setError] = useState("");
@@ -58,6 +64,25 @@ function CreatePostForm({ profile, onAddPost, sending = false }) {
         <p className="form-error" role="alert">
           ⚠️ {error}
         </p>
+      )}
+
+      {attachedLocation && (
+        <div className="attached-location-pill">
+          <span>
+            📍 Vị trí đính kèm: {attachedLocation.lat.toFixed(5)},{" "}
+            {attachedLocation.lng.toFixed(5)}
+          </span>
+          {onClearLocation && (
+            <button
+              type="button"
+              className="btn-remove-location"
+              onClick={onClearLocation}
+              disabled={sending}
+            >
+              ✕ Bỏ vị trí
+            </button>
+          )}
+        </div>
       )}
 
       <div className="create-post-bottom">

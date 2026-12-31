@@ -2,24 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import HighlightText from "./HighlightText";
 import { matchesPost, normalizeText } from "../utils/search";
 
-const sampleNotifications = [
-  {
-    id: 1,
-    text: "Nguyễn Minh Anh đã bình luận về bài viết của bạn.",
-    time: "2 phút trước",
-  },
-  {
-    id: 2,
-    text: "Phạm Thu Hà đã bày tỏ cảm xúc ❤️ với bài viết của bạn.",
-    time: "15 phút trước",
-  },
-  {
-    id: 3,
-    text: "Trần Quốc Bảo đã bắt đầu theo dõi bạn.",
-    time: "1 giờ trước",
-  },
-];
-
 const QUICK_TAGS = ["Học tập", "Công nghệ", "Chia sẻ"];
 
 function getInitials(name) {
@@ -32,6 +14,9 @@ function Header({
   isDark,
   onToggleDark,
   posts = [],
+  notifications = [],
+  unreadCount = 0,
+  onMarkAllRead,
   searchQuery = "",
   onSearchChange,
   onSearchSubmit,
@@ -41,7 +26,6 @@ function Header({
   const [activeMenu, setActiveMenu] = useState(null);
   // draftQuery lưu chuỗi người dùng đang gõ trong ô tìm kiếm trước khi bấm nút "Tìm"
   const [draftQuery, setDraftQuery] = useState(searchQuery);
-  const [unreadCount, setUnreadCount] = useState(sampleNotifications.length);
   const actionsRef = useRef(null);
   const searchInputRef = useRef(null);
 
@@ -88,10 +72,10 @@ function Header({
     });
   }
 
-  // Bật/tắt popup thông báo và reset số thông báo chưa đọc về 0
+  // Bật/tắt popup thông báo và đánh dấu đã đọc toàn bộ
   function handleToggleNotif() {
     setActiveMenu((prev) => (prev === "notif" ? null : "notif"));
-    setUnreadCount(0);
+    onMarkAllRead?.();
   }
 
   // Lọc gợi ý trực tiếp trong popup ngay khi người dùng gõ vào draftQuery
@@ -486,7 +470,7 @@ function Header({
               aria-label="Danh sách thông báo"
             >
               <h4>Thông báo</h4>
-              {sampleNotifications.map((item) => (
+              {notifications.map((item) => (
                 <div key={item.id} className="notif-item">
                   <span>{item.text}</span>
                   <span className="notif-time">{item.time}</span>

@@ -1,31 +1,62 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
+import Navigation from "./components/Navigation";
 import ProfileHeader from "./components/ProfileHeader";
-import CreatePostForm from "./components/CreatePostForm";
-import NewsFeed from "./components/NewsFeed";
-import AboutSection from "./components/AboutSection";
+import NotificationsPanel from "./components/NotificationsPanel";
+import FriendsSidebar from "./components/FriendsSidebar";
+import FriendProfileModal from "./components/FriendProfileModal";
 import ChatBubble from "./components/ChatBubble";
 import SkyBackdrop from "./components/SkyBackdrop";
 import Footer from "./components/Footer";
+import HomePage from "./pages/HomePage";
+import CreatePostPage from "./pages/CreatePostPage";
+import MapPage from "./pages/MapPage";
+import ProfilePage from "./pages/ProfilePage";
+import AboutPage from "./pages/AboutPage";
 import { initialPosts } from "./data/posts";
+import { initialFriends } from "./data/friends";
 import { profileData } from "./data/profile";
 import { getPosts, sendPost } from "./services/postService";
 import { matchesPost } from "./utils/search";
 
-// Component gốc điều phối toàn bộ state và kết nối REST API cho bảng tin
+const initialNotifications = [
+  {
+    id: 1,
+    text: "Nguyễn Minh Anh đã bình luận về bài viết của bạn.",
+    time: "2 phút trước",
+    read: false,
+  },
+  {
+    id: 2,
+    text: "Phạm Thu Hà đã bày tỏ cảm xúc ❤️ với bài viết của bạn.",
+    time: "15 phút trước",
+    read: false,
+  },
+  {
+    id: 3,
+    text: "Trần Quốc Bảo đã bắt đầu theo dõi bạn.",
+    time: "1 giờ trước",
+    read: false,
+  },
+];
+
+// Component gốc giữ State dùng chung toàn SPA (Buổi 10) và điều phối 5 Route chính
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // Danh sách bài viết hiện tại (khởi tạo từ initialPosts, sau đó tải bổ sung từ API)
   const [posts, setPosts] = useState(initialPosts);
-  // Tab đang xem: "posts" (Bảng tin) hoặc "about" (Giới thiệu)
-  const [activeTab, setActiveTab] = useState("posts");
-  // Trạng thái hiện hoặc ẩn bảng tin
+  // Trạng thái hiện hoặc ẩn bảng tin trên Trang chủ
   const [showFeed, setShowFeed] = useState(true);
-  // Trạng thái ẩn/hiện biểu mẫu đăng bài viết mới
-  const [showForm, setShowForm] = useState(false);
   // Chủ đề đang lọc trên bảng tin
   const [selectedTopic, setSelectedTopic] = useState("Tất cả");
   // Chỉ hiển thị các bài đã thích
   const [likedOnly, setLikedOnly] = useState(false);
+  // Tọa độ chọn từ /map và tọa độ gắn vào bài đăng ở /create
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [attachedLocation, setAttachedLocation] = useState(null);
   // Trạng thái tải dữ liệu API lần đầu & tải lại riêng (Buổi 8)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,6 +70,10 @@ function App() {
   const [highlightedPostId, setHighlightedPostId] = useState(null);
   // Trạng thái đang theo dõi hay chưa
   const [isFollowing, setIsFollowing] = useState(false);
+  // Thông báo (cột trái + Header) và hồ sơ bạn bè đang chọn xem (cột phải)
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [selectedFriend, setSelectedFriend] = useState(null);
+  const [followedFriendIds, setFollowedFriendIds] = useState([]);
   // Chế độ giao diện: false = sáng (ban ngày), true = tối (ban đêm)
   const [isDark, setIsDark] = useState(false);
   // Thông báo nổi ngắn ở góc dưới trái
@@ -48,7 +83,6 @@ function App() {
 
   const reloadControllerRef = useRef(null);
 
-  // Tính tổng lượt thích, số bài API / cục bộ và danh sách bài đã lọc
   const totalLikes = posts.reduce((sum, post) => sum + post.likes, 0);
   const apiPostCount = posts.filter((post) =>
     String(post.id).startsWith("api-"),
@@ -66,17 +100,72 @@ function App() {
 
   const hasActiveFilters =
     selectedTopic !== "Tất cả" || likedOnly || Boolean(trimmedQuery);
+  const unreadNotifications = notifications.filter((item) => !item.read).length;
+  const activeTab = location.pathname === "/about" ? "about" : "posts";
 
-  // Hiển thị thông báo toast
+  function pushNotification(text) {
+    setNotifications((prev) => [
+      { id: Date.now(), text, time: "Vừa xong", read: false },
+      ...prev.slice(0, 9),
+    ]);
+  }
+
+  function handleMarkOneNotificationRead(id) {
+    setNotifications((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    );
+  }
+
+  function handleMarkAllNotificationsRead() {
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+  }
+
+  function handleToggleFriendFollow(friend) {
+    const alreadyFollowing = followedFriendIds.includes(friend.id);
+    setFollowedFriendIds((prev) =>
+      alreadyFollowing
+        ? prev.filter((id) => id !== friend.id)
+        : [...prev, friend.id],
+    );
+    showToast(
+      alreadyFollowing
+        ? `Đã hủy theo dõi ${friend.name}.`
+        : `🎉 Bạn đang theo dõi ${friend.name}!`,
+    );
+    if (!alreadyFollowing) {
+      pushNotification(`Bạn đã bắt đầu theo dõi ${friend.name}.`);
+    }
+  }
+
+  function handleFilterByFriend(friend) {
+    setSelectedFriend(null);
+    if (location.pathname !== "/") navigate("/");
+    if (!showFeed) setShowFeed(true);
+    setSelectedTopic("Tất cả");
+    setLikedOnly(false);
+    setSearchQuery(friend.name);
+    setTimeout(() => {
+      const toolbarEl = document.getElementById("feed-toolbar-top");
+      toolbarEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+
   function showToast(message) {
     setToast({ id: Date.now(), message });
   }
 
-  // Đưa toàn bộ bộ lọc về mặc định
   function handleResetFilters() {
     setSelectedTopic("Tất cả");
     setLikedOnly(false);
     setSearchQuery("");
+  }
+
+  // Gắn vị trí vừa chọn trên /map và điều hướng sang /create để đăng bài kèm tọa độ
+  function handleUseLocationForPost() {
+    if (!selectedLocation) return;
+    setAttachedLocation(selectedLocation);
+    navigate("/create");
+    showToast("📍 Đã gắn vị trí vào biểu mẫu đăng bài!");
   }
 
   // Tải danh sách bài viết từ JSONPlaceholder khi khởi động (kèm AbortController cleanup)
@@ -109,12 +198,10 @@ function App() {
     return () => controller.abort();
   }, []);
 
-  // Dọn AbortController của nút tải lại nếu component unmount
   useEffect(() => {
     return () => reloadControllerRef.current?.abort();
   }, []);
 
-  // Nút "Tải lại từ API" có trạng thái loading riêng và tránh trùng id bài API
   async function handleReloadFromApi() {
     if (loading || reloading) return;
     reloadControllerRef.current?.abort();
@@ -161,12 +248,11 @@ function App() {
     }
   }
 
-  // Luồng xử lý khi người dùng xác nhận tìm kiếm
   function handleSearchSubmit(value) {
     const trimmed = value.trim();
     setSearchQuery(trimmed);
     if (trimmed) {
-      if (activeTab !== "posts") setActiveTab("posts");
+      if (location.pathname !== "/") navigate("/");
       if (!showFeed) setShowFeed(true);
 
       const matches = posts.filter((post) => matchesPost(post, trimmed));
@@ -183,9 +269,8 @@ function App() {
     }
   }
 
-  // Khi bấm trực tiếp vào 1 bài viết gợi ý trong popup tìm kiếm
   function handleSelectPost(post) {
-    if (activeTab !== "posts") setActiveTab("posts");
+    if (location.pathname !== "/") navigate("/");
     if (!showFeed) setShowFeed(true);
     setHighlightedPostId(post.id);
 
@@ -195,7 +280,6 @@ function App() {
     }, 60);
   }
 
-  // Toggle trạng thái Like (tăng 1 khi thích, giảm 1 khi bỏ thích)
   function handleLike(id) {
     setPosts((current) =>
       current.map((post) =>
@@ -211,7 +295,6 @@ function App() {
     );
   }
 
-  // Chọn biểu tượng cảm xúc cụ thể từ thanh popup nổi
   function handleReact(id, reactionType) {
     setPosts((current) =>
       current.map((post) => {
@@ -242,7 +325,7 @@ function App() {
     );
   }
 
-  // Gửi bài viết mới qua POST API và chỉ đóng/reset Form khi gửi thành công
+  // Gửi bài viết mới qua POST API và đưa người dùng về Trang chủ (/) khi thành công
   async function handleAddPost(newPost) {
     try {
       setSending(true);
@@ -260,14 +343,17 @@ function App() {
         liked: false,
         reaction: null,
         comments: [],
+        ...(attachedLocation ? { location: attachedLocation } : {}),
       };
       setPosts((current) => [localPost, ...current]);
-      setShowForm(false);
+      setAttachedLocation(null);
       setShowFeed(true);
       setSelectedTopic("Tất cả");
       setLikedOnly(false);
       setSearchQuery("");
+      pushNotification(`Bạn vừa đăng bài viết mới (#${newPost.topic}).`);
       showToast("✅ Đã gửi & đăng bài viết mới!");
+      navigate("/");
       return true;
     } catch (err) {
       setSendError(err.message);
@@ -277,7 +363,6 @@ function App() {
     }
   }
 
-  // Gắn bình luận mới từ PostCard vào đúng bài viết có postId tương ứng
   function handleAddComment(postId, text) {
     const newComment = {
       id: Date.now(),
@@ -294,7 +379,6 @@ function App() {
     );
   }
 
-  // Sao chép link trang hiện tại vào clipboard và hiện toast xác nhận
   function handleShare(post) {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(window.location.href).catch(() => {});
@@ -302,7 +386,6 @@ function App() {
     showToast(`🔗 Đã sao chép liên kết bài viết của ${post.author}!`);
   }
 
-  // Đảo trạng thái Theo dõi / Đang theo dõi
   function handleToggleFollow() {
     const next = !isFollowing;
     setIsFollowing(next);
@@ -313,15 +396,18 @@ function App() {
     );
   }
 
-  // Tự động cập nhật tiêu đề tab trình duyệt theo tab và số lượng bài viết
+  // Cập nhật tiêu đề tab trình duyệt theo Route hiện tại
   useEffect(() => {
-    document.title =
-      activeTab === "posts"
-        ? `Letters Social Mini - ${posts.length} bài viết`
-        : "Letters Social Mini - Giới thiệu";
-  }, [activeTab, posts.length]);
+    const titles = {
+      "/": `Letters Social Mini - ${posts.length} bài viết`,
+      "/create": "Letters Social Mini - Đăng bài mới",
+      "/map": "Letters Social Mini - Bản đồ cộng đồng",
+      "/profile": "Letters Social Mini - Hồ sơ cá nhân",
+      "/about": "Letters Social Mini - Giới thiệu",
+    };
+    document.title = titles[location.pathname] || "Letters Social Mini";
+  }, [location.pathname, posts.length]);
 
-  // Đồng bộ thuộc tính data-theme lên <html> để CSS chuyển đổi biến màu Sáng / Tối
   useEffect(() => {
     document.documentElement.setAttribute(
       "data-theme",
@@ -329,21 +415,18 @@ function App() {
     );
   }, [isDark]);
 
-  // Tự động ẩn toast sau 2.6 giây
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Tự động tắt viền nổi bật của bài viết được chọn từ tìm kiếm sau 1.8 giây
   useEffect(() => {
     if (!highlightedPostId) return;
     const timer = setTimeout(() => setHighlightedPostId(null), 1800);
     return () => clearTimeout(timer);
   }, [highlightedPostId]);
 
-  // Lắng nghe sự kiện cuộn trang để ẩn/hiện nút "Lên đầu trang"
   useEffect(() => {
     function onScroll() {
       setShowScrollTop(window.scrollY > 240);
@@ -360,14 +443,19 @@ function App() {
         isDark={isDark}
         onToggleDark={() => setIsDark((prev) => !prev)}
         posts={posts}
+        notifications={notifications}
+        unreadCount={unreadNotifications}
+        onMarkAllRead={handleMarkAllNotificationsRead}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={handleSearchSubmit}
         onSelectPost={handleSelectPost}
       />
 
+      <Navigation />
+
       <main className="page-layout">
-        <aside className="profile-sidebar">
+        <aside className="left-sidebar">
           <ProfileHeader
             profile={profileData}
             postCount={posts.length}
@@ -375,176 +463,128 @@ function App() {
             isFollowing={isFollowing}
             onToggleFollow={handleToggleFollow}
             activeTab={activeTab}
-            onChangeTab={setActiveTab}
+            onChangeTab={(tab) => navigate(tab === "about" ? "/about" : "/")}
             onNotify={showToast}
+          />
+          <NotificationsPanel
+            notifications={notifications}
+            unreadCount={unreadNotifications}
+            onMarkOneRead={handleMarkOneNotificationRead}
+            onMarkAllRead={handleMarkAllNotificationsRead}
           />
         </aside>
 
         <div className="content-column">
-          {activeTab === "posts" && (
-            <>
-              <div className="feed-toolbar" id="feed-toolbar-top">
-                <h2 className="feed-title">
-                  Bảng tin ({posts.length} bài viết)
-                </h2>
-                <div className="feed-toolbar-actions">
-                  <button
-                    type="button"
-                    className={
-                      showForm
-                        ? "btn-toggle-feed is-hidden"
-                        : "btn-toggle-feed"
-                    }
-                    onClick={() => {
-                      setShowForm((v) => !v);
-                      setSendError("");
-                    }}
-                  >
-                    {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-toggle-feed"
-                    onClick={handleReloadFromApi}
-                    disabled={loading || reloading}
-                  >
-                    {reloading ? "⏳ Đang tải lại..." : "🔄 Tải lại từ API"}
-                  </button>
-                  <button
-                    type="button"
-                    className={
-                      showFeed ? "btn-toggle-feed" : "btn-toggle-feed is-hidden"
-                    }
-                    onClick={() => setShowFeed((prev) => !prev)}
-                  >
-                    {showFeed ? "🙈 Ẩn bảng tin" : "👁️ Hiện bảng tin"}
-                  </button>
-                </div>
-              </div>
-
-              {showForm && (
-                <div>
-                  {sending && (
-                    <p
-                      className="api-status-banner is-loading"
-                      role="status"
-                    >
-                      📤 Đang gửi bài viết...
-                    </p>
-                  )}
-                  {sendError && (
-                    <p className="api-status-banner is-error" role="alert">
-                      ⚠️ {sendError}
-                    </p>
-                  )}
-                  <CreatePostForm
-                    profile={profileData}
-                    onAddPost={handleAddPost}
-                    sending={sending}
-                  />
-                </div>
-              )}
-
-              <div className="filter-bar">
-                <div className="filter-controls">
-                  <div className="filter-topic-group">
-                    <label htmlFor="topic-filter">Chủ đề: </label>
-                    <select
-                      id="topic-filter"
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                    >
-                      <option>Tất cả</option>
-                      <option>Học tập</option>
-                      <option>Công nghệ</option>
-                      <option>Chia sẻ</option>
-                    </select>
-                  </div>
-
-                  <label className="liked-filter-label">
-                    <input
-                      type="checkbox"
-                      checked={likedOnly}
-                      onChange={(e) => setLikedOnly(e.target.checked)}
-                    />
-                    Chỉ xem bài đã thích
-                  </label>
-                </div>
-
-                <div className="filter-meta">
-                  <span className="filter-counter">
-                    Đang hiển thị {filteredPosts.length}/{posts.length} bài viết
-                  </span>
-                  <span className="source-counts">
-                    {localPostCount > 0 && (
-                      <span>
-                        Cục bộ: <strong>{localPostCount}</strong>
-                      </span>
-                    )}
-                    {apiPostCount > 0 ? (
-                      <span>
-                        {localPostCount > 0 ? " · " : ""}API:{" "}
-                        <strong>{apiPostCount}</strong>
-                      </span>
-                    ) : (
-                      <span>
-                        {localPostCount > 0 ? " · " : ""}API: 0
-                      </span>
-                    )}
-                  </span>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      className="btn-clear-filters"
-                      onClick={handleResetFilters}
-                    >
-                      Xóa bộ lọc
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {loading && (
-                <p className="api-status-banner is-loading" role="status">
-                  ⏳ Đang tải bài viết từ API...
-                </p>
-              )}
-              {reloading && (
-                <p className="api-status-banner is-loading" role="status">
-                  🔄 Đang tải lại bài viết từ API...
-                </p>
-              )}
-              {error && (
-                <p className="api-status-banner is-error" role="alert">
-                  ⚠️ {error}. Đang dùng dữ liệu mẫu.
-                </p>
-              )}
-
-              {showFeed ? (
-                <NewsFeed
-                  posts={filteredPosts}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  posts={posts}
+                  filteredPosts={filteredPosts}
+                  loading={loading}
+                  reloading={reloading}
+                  error={error}
+                  showFeed={showFeed}
+                  onToggleFeed={() => setShowFeed((prev) => !prev)}
+                  onReload={handleReloadFromApi}
+                  topic={selectedTopic}
+                  setTopic={setSelectedTopic}
+                  likedOnly={likedOnly}
+                  setLikedOnly={setLikedOnly}
                   searchQuery={searchQuery}
+                  hasActiveFilters={hasActiveFilters}
+                  onResetFilters={handleResetFilters}
+                  localPostCount={localPostCount}
+                  apiPostCount={apiPostCount}
                   highlightedPostId={highlightedPostId}
+                  isDark={isDark}
                   onLike={handleLike}
                   onReact={handleReact}
                   onAddComment={handleAddComment}
                   onShare={handleShare}
                 />
-              ) : (
-                <div className="feed-hidden-box">
-                  Bảng tin đang ẩn. Nhấn <strong>Hiện bảng tin</strong> để xem
-                  lại bài viết.
-                </div>
-              )}
-            </>
-          )}
-          {activeTab === "about" && <AboutSection profile={profileData} />}
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <CreatePostPage
+                  profile={profileData}
+                  onAddPost={handleAddPost}
+                  sending={sending}
+                  sendError={sendError}
+                  attachedLocation={attachedLocation}
+                  onClearLocation={() => setAttachedLocation(null)}
+                />
+              }
+            />
+            <Route
+              path="/map"
+              element={
+                <MapPage
+                  selectedLocation={selectedLocation}
+                  onChooseLocation={setSelectedLocation}
+                  onUseLocationForPost={handleUseLocationForPost}
+                  isDark={isDark}
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProfilePage
+                  profile={profileData}
+                  postCount={posts.length}
+                  totalLikes={totalLikes}
+                  isFollowing={isFollowing}
+                  onToggleFollow={handleToggleFollow}
+                />
+              }
+            />
+            <Route
+              path="/about"
+              element={<AboutPage profile={profileData} />}
+            />
+            <Route
+              path="*"
+              element={
+                <section className="page-card not-found-card">
+                  <p className="not-found-text">Không tìm thấy trang.</p>
+                  <Link to="/" className="btn-secondary-link">
+                    ← Quay về Trang chủ
+                  </Link>
+                </section>
+              }
+            />
+          </Routes>
         </div>
+
+        <aside className="right-sidebar">
+          <FriendsSidebar
+            friends={initialFriends}
+            selectedFriendId={selectedFriend?.id}
+            onSelectFriend={setSelectedFriend}
+          />
+        </aside>
       </main>
 
       <Footer />
 
       <ChatBubble />
+
+      <FriendProfileModal
+        friend={selectedFriend}
+        posts={posts}
+        isFollowing={
+          selectedFriend
+            ? followedFriendIds.includes(selectedFriend.id)
+            : false
+        }
+        onToggleFollow={handleToggleFriendFollow}
+        onFilterByFriend={handleFilterByFriend}
+        onClose={() => setSelectedFriend(null)}
+      />
 
       {toast && (
         <div key={toast.id} className="toast" role="status">
